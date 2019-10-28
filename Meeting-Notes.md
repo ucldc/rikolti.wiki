@@ -1,8 +1,21 @@
+## First meeting (date TBA)
+
+Attendees: Amy, Barbara, Brian, Adrian, Christine, Matthew, Lisa, Gabriela
+
+Agenda:
+- **Goal of the meeting**: decide where we should be in a year and how to get there; determine November goals
+- Scope and timeline of the project?? - We'd prefer to jump into an agile implementation process rather than going through a lengthy pilot project/planning phase. 
+- What are our resources? How much time can we devote to this? - Roughly 50% over the span of the next year, given other responsibilities (ASpace, deep harvesting, Calisphere maintenance, python3 migrations, etc.)
+- Meeting Process & Frequency - Barbara and Amy will have stand ups twice a week starting in November for the first few months to kick start the project. This group will meet every two weeks? three weeks? to review goals and progress - is that too much? Maybe identify whether a particular meeting will be architectural or usability focused and then people can choose whether or not to come.
+    - Architectural considerations (Brian, Matthew)
+    - Usability considerations (Gabriela, Adrian, Matthew)
+- Issues Tracking & Documentation - Use GitHub issues and GitHub wiki for project management tools
+
 ## 10/8/19
 
 Attendees: Amy W, Barbara H
-- meetings every 2 weeks with Amy, Barbara, Brian, Adrian, Christine?, Matthew?, Lisa?
-- should we keep meeting notes private?
+- meetings every 2 weeks with Amy, Barbara, Brian, Adrian, Christine?, Matthew?, Lisa? Gabriela?
+- should we keep meeting notes private? no
 - go into project mode starting Oct 22
 - inaugural meeting 10/22. Set agenda
 - Scope and timeline of the project?? Do we want to have a plan by the end of this fiscal year? and then implement next fiscal year?
