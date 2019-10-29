@@ -1,4 +1,4 @@
-## First meeting (date TBA)
+## 10/31/19 Inaugural Group Meeting
 
 Attendees: Amy, Barbara, Brian, Adrian, Christine, Matthew, Lisa, Gabriela
 
