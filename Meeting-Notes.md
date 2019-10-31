@@ -4,6 +4,7 @@ Attendees: Amy, Barbara, Brian, Adrian, Christine, Matthew, Lisa, Gabriela
 
 Agenda:
 - **Goal of the meeting**: decide where we should be in a year and how to get there; determine November goals
+    - Be able to harvest new collections end-to-end by this time next year and set up to migrate the existing data
 - Scope and timeline of the project?? - We'd prefer to jump into an agile implementation process rather than going through a lengthy pilot project/planning phase. 
 - What are our resources? How much time can we devote to this? - Roughly 50% over the span of the next year, given other responsibilities (ASpace, deep harvesting, Calisphere maintenance, python3 migrations, etc.)
 - Meeting Process & Frequency - Barbara and Amy will have stand ups twice a week starting in November for the first few months to kick start the project. This group will meet every two weeks? three weeks? to review goals and progress - is that too much? Maybe identify whether a particular meeting will be architectural or usability focused and then people can choose whether or not to come.
