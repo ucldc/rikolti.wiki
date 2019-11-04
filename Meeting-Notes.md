@@ -1,3 +1,20 @@
+## 11/4/19 
+
+This week: 
+- Affirm the requirements
+- Start investigation and evaluation of Combine, Ingest3, Supplejack
+
+In one month have settled on a strategy for moving forward. Do a Tech X to present our evaluations of Combine, Ingest3, Supplejack, roll our own harvester with Glue/Spark. 
+
+Resources:
+- 50% time devoted to building the new system as much as possible, pending how work supporting the existing harvester comes up. 
+
+AWS Glue for managing Spark jobs
+Figure out the portability of the Akara stuff; testing mapping logic outside of Akara - running raw json through the mappers
+If we can someone replicate Akara, then we might be able to save those mappings/enrichment items
+
+From a usability perspective, prioritize ease of debugging, de-prioritize (but keep in mind) workflow ui. Assume advanced skill operator for our one year goal. 
+
 ## 10/31/19 Inaugural Group Meeting
 
 Attendees: Amy, Barbara, Brian, Adrian, Christine, Matthew, Lisa, Gabriela
