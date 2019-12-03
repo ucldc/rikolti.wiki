@@ -1,3 +1,8 @@
+## 12/3/19
+
+- Update on Supplejack, Combine, Ingest3 investigation
+- Dockerize the existing harvester? Debugging work
+
 ## 11/4/19 
 
 This week: 
