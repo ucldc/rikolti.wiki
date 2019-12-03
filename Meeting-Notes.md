@@ -1,6 +1,7 @@
 ## 12/3/19
 
 - Update on Supplejack, Combine, Ingest3 investigation
+-- Supplejack dependencies, install instructions, docker setup: http://digitalnz.github.io/supplejack/start/dependencies.html, http://digitalnz.github.io/supplejack/start/installation-walk-through-by-example.html, http://digitalnz.github.io/supplejack/start_docker/docker-setup.html
 - Dockerize the existing harvester? Debugging work
 
 ## 11/4/19 
