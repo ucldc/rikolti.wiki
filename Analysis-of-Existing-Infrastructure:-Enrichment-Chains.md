@@ -4,6 +4,7 @@ As of Feb. 13th, 2020, there are 27,341 total collections in the registry, of wh
 
 The most common enrichment chain is used 651 times (~24% of collections with enrichment chains). 
 About 74% of collections with enrichment chains have one of the top 10 most common enrichment chains. 
+
 64 collections have their own unique enrichment chain.
 
 The number of collections implementing the 10 most common enrichment chains: 
