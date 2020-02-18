@@ -1,6 +1,6 @@
 # Unique Enrichment Chains 
 
-As of Feb. 13th, 2020, there are 27,341 total collections in the registry, of which only 2,699 collections have enrichment chains. Across those 2,688 collections, there are 139 unique enrichment chains. 
+As of Feb. 13th, 2020, there are 27,341 total collections in the registry, of which only 2,699 collections have enrichment chains. Across those 2,699 collections, there are 139 unique enrichment chains. 
 
 The most common enrichment chain is used 651 times (~24% of collections with enrichment chains). 
 About 74% of collections with enrichment chains have one of the top 10 most common enrichment chains. 
