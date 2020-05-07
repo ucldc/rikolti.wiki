@@ -32,6 +32,14 @@ print(len(unique_enrichments))
 
 # First Enrichment Chain Item
 
+Testing table rendering
+
+| First Header  | Second Header |
+| ------------- | ------------- |
+| Content Cell  | Content Cell  |
+| Content Cell  | Content Cell  |
+
+
 | First enrichment chain Item | # of unique enrichment chains | # of collections |
 |---|---|
 | /sfpl-marc-id, | 1 | 1 |
