@@ -40,8 +40,8 @@ Testing table rendering
 | Content Cell  | Content Cell  |
 
 
-| First enrichment chain Item | # of unique enrichment chains | # of collections |
-|---|---|
+| First enrichment chain item | Num unique chains | Num collections |
+| --- | --- |
 | /sfpl-marc-id, | 1 | 1 |
 | /ucsb-aleph-marc-id, | 1 | 1 |
 | /csl-marc-id, | 2 | 2 |
