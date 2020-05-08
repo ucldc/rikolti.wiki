@@ -66,7 +66,7 @@ Once I scrape the mappers, analyzing the remaining enrichment chains shows there
 
 # Splitting mappers by 1st enrichment chain item
 
-## Nuxeo enrichment chains (222 collections)
+## `/select-id?prop=uid` aka: Nuxeo enrichment chains (222 collections)
 
 There are 4 variations of the Nuxeo enrichment chain and all account for the enrichment chain that starts with `/select-id?prop=uid`
 
