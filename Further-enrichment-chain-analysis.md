@@ -30,7 +30,9 @@ while len(rich_collection) > 0:
 print(len(unique_enrichments))
 ```
 
-# First Enrichment Chain Item
+# Analyzing by the first, second, and third enrichment chain items
+
+## First Enrichment Chain Item
 
 | First enrichment chain item | Num unique chains | Num collections |
 | --- | --- | --- |
@@ -51,11 +53,39 @@ print(len(unique_enrichments))
 
 The vast majority of enrichment chains start with getting an identifier in one of 12 different ways. There are 10 collections that skip this step: 2 collections (each with their own unique enrichment chain) skip this step and jump straight into `/dpla_mapper?mapper_type=ucsf_solr`, and 8 collections (all using the same unique enrichment chain) skip this step and jump straight into `/dpla_mapper?mapper_type=ucd_json`. 
 
-# Mappers
+## Mappers
 
 If I scrape the first enrichment chain item for all collections except the 10 listed above, the second enrichment chain item is largely the mapper item: `/dpla_mapper?mapper_type=<mapper name>`. There are 197 exceptions where /jsonfy-prop is the second mapper item. /jsonfy-prop always precedes `/dpla_mapper?mapper_type=ucsd_blacklight_dc` 
 (for 196 collections) and `/dpla_mapper?mapper_type=ucb_bampfa_solr` (for 1 collection). If I scrape /jsonfy-prop for these 197 collections, I now have enrichment chains for all collections that start with the `/dpla_mapper?mapper_type=<mapper name>`
 
-# Post-Mapper Enrichment Chains
+## Post-Mapper Enrichment Chains
 
 Once I scrape the mappers, analyzing the remaining enrichment chains shows there to be 82 unique enrichment chains. 
+
+--------------------------------------------
+
+# Splitting mappers by 1st enrichment chain item
+
+## Nuxeo enrichment chains (222 collections)
+
+There are 4 variations of the Nuxeo enrichment chain and all account for the enrichment chain that starts with `/select-id?prop=uid`
+
+2 of them are different only in whitespace representation: an `\r\n` at every line break vs. just an `\n` at every line break. The remaining 3 unique enrichment chains are quite similar. Looking at one of the chains: 
+
+```	
+/select-id?prop=uid
+/dpla_mapper?mapper_type=ucldc_nuxeo
+/enrich_earliest_date
+/enrich_date
+/enrich-type
+/filter_fields?keys=sourceResource
+/required-values-from-collection-registry?field=rights&mode=fill
+/required-values-from-collection-registry?field=type&mode=fill
+/required-values-from-collection-registry?field=title&mode=fill
+/set-ucldc-dataprovider
+/dedupe-sourceresource
+/validate_mapv3'
+```
+
+The second chain deviates in that it removes `/enrich-type`. The third chain deviates in that it removes `/enrich-type` and sets `mode=overwrite` in this item: `/required-values-from-collection-registry?field=type&mode=overwrite` instead of `mode=fill`
+
