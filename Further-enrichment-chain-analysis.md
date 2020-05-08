@@ -136,4 +136,85 @@ Since this first ec item appears in 91 unique enrichment chains across 1,163 col
 | `mapper_type=uci_didl`| 1|
 | `mapper_type=ucsc_oai_dpla`| 1 |
 
-So starting with 
+### '/select-id?prop=id,/dpla_mapper?mapper_type=contentdm_oai_dc,`
+
+Analyzing the set of 18 unique enrichment chains beginning with `/select-id?prop=id,/dpla_mapper?mapper_type=contentdm_oai_dc` for the longest common substring reveals that every enrichment chain in this category does have a total of 23 EC items in common, with 5 different locations within the EC chain in which unique items are added. 
+
+SHRED = 
+```
+/shred\?prop=sourceResource%2Fsubject%2Fname,
+/shred\?prop=sourceResource%2Fcreator,
+/shred\?prop=sourceResource%2Ftype,
+/filter_fields\?keys=sourceResource,
+```
+
+One combined chain = 
+```
+/select-id?prop=id, (18x)
+/dpla_mapper?mapper_type=contentdm_oai_dc, (18x)
+/drop-long-values?field=description&max_length=150, (2x)
+/strip_html, (5x)
+/cleanup_value, (18x)
+/move_date_values?prop=sourceResource%2Fsubject, (18x)
+/move_date_values?prop=sourceResource%2Fspatial, (18x)
+/shred?prop=sourceResource%2Fspatial&delim=--', (17x)
+/shred?prop=sourceResource%2Fdescription&delim=%3Cbr%3E', (1x)
+/drop-long-values?field=description&max_length=150', (1x)
+/enrich-subject, (18x)
+/enrich_earliest_date, (18x)
+/enrich_date, (18x)
+/enrich-type, (18x)
+/enrich-format, (18x)
+/enrich_location, (18x)
+/copy_prop?prop=originalRecord%2Fcollection&to_prop=dataProvider, (18x)
+/enrich_language, (18x)
+/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fname&substitution=iso639_3, (18x)
+/lookup? prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fiso639_3&substitution=iso639_3&inverse=True, (18x)
+/copy_prop?prop=provider%2Fname&to_prop=dataProvider(&no_overwrite=True (15x) | &skip_if_exists=True (2x)), (18x)
+/set_prop\?prop=sourceResource%2FstateLocatedIn&value=California, (18x)
+/enrich_location\?prop=sourceResource%2FstateLocatedIn, (18x)
+SHRED (17x) | /filter_fields?keys=sourceResource, (1x)
+/required-values-from-collection-registry\?field=rights&mode=(fill (16x) | overwrite (2x))
+/required-values-from-collection-registry?field=type&mode=(fill (14x) | overwrite (4x))
+/required-values-from-collection-registry\?field=title&mode=fill, (9x)
+/set-ucldc-dataprovider, (18x)
+/drop-long-values?field=description&max_length=250, (3x)
+/dedupe-sourceresource, (18x)
+/validate_mapv3 (18x)
+```
+
+Only the common pieces: 
+```
+/select-id?prop=id,
+/dpla_mapper?mapper_type=contentdm_oai_dc,
+    (2 ECs add /drop-long-values?field=description&max_length=150 here)
+    (5 different ECs add /strip_html alone with 1 of the same ECs that added /drop-long-values)
+/cleanup_value,
+/move_date_values?prop=sourceResource%2Fsubject,
+/move_date_values?prop=sourceResource%2Fspatial,
+    (only 17 ECs have /shred?prop=sourceResource%2Fspatial&delim=--)
+    (2 of which are followed by either 
+        /shred?prop=sourceResource%2Fdescription&delim=%3Cbr%3E, OR 
+        /drop-long-values?field=description&max_length=150,)
+/enrich-subject,
+/enrich_earliest_date,
+/enrich_date,
+/enrich-type,
+/enrich-format,
+/enrich_location,
+/copy_prop?prop=originalRecord%2Fcollection&to_prop=dataProvider,
+/enrich_language,
+/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fname&substitution=iso639_3,
+/lookup? prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fiso639_3&substitution=iso639_3&inverse=True,
+/copy_prop?prop=provider%2Fname&to_prop=dataProvider(&no_overwrite=True (15x) | &skip_if_exists=True (2x)),
+/set_prop\?prop=sourceResource%2FstateLocatedIn&value=California,
+/enrich_location\?prop=sourceResource%2FstateLocatedIn,
+    17 ECs add SHRED here while 1 EC adds /filter_fields?keys=sourceResource,
+/required-values-from-collection-registry\?field=rights&mode=(fill (16x) | overwrite (2x))
+/required-values-from-collection-registry?field=type&mode=(fill (14x) | overwrite (4x))
+    9 ECs add: /required-values-from-collection-registry\?field=title&mode=fill,
+/set-ucldc-dataprovider, (18x)
+    3 ECs add: /drop-long-values?field=description&max_length=250,
+/dedupe-sourceresource, (18x)
+/validate_mapv3 (18x)
+```
