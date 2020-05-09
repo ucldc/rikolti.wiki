@@ -138,7 +138,10 @@ Since this first ec item appears in 91 unique enrichment chains across 1,163 col
 
 ### '/select-id?prop=id,/dpla_mapper?mapper_type=contentdm_oai_dc,`
 
-Analyzing the set of 18 unique enrichment chains beginning with `/select-id?prop=id,/dpla_mapper?mapper_type=contentdm_oai_dc` for the longest common substring reveals that every enrichment chain in this category does have a total of 23 EC items in common, with 5 different locations within the EC chain in which unique items are added. 
+18 unique enrichments
+23 EC items in common 
+3 common EC items have 2 different parameters
+5 different locations within the EC chain in which unique items are added
 
 SHRED = 
 ```
@@ -218,3 +221,128 @@ Only the common pieces:
 /dedupe-sourceresource, (18x)
 /validate_mapv3 (18x)
 ```
+
+### '/select-id?prop=id,/dpla_mapper?mapper_type=omeka,`
+
+6 unique enrichments
+27 EC items in common 
+1 common EC item has 2 different parameters
+2 different locations within the EC chain in which unique items are added
+
+```
+/select-id?prop=id,
+/dpla_mapper?mapper_type=omeka,
+    /strip_html,/cleanup_value, (3x)
+    /cleanup_value (1x)
+    /cleanup_value,/strip_html,/drop-long-values?field=description&max_length=150, (1x)
+    /strip_html,/drop-long-values?field=description&max_length=150,/cleanup_value, (1x)
+/move_date_values?prop=sourceResource%2Fsubject,
+/move_date_values?prop=sourceResource%2Fspatial,
+/shred?prop=sourceResource%2Fspatial&delim=--,
+/enrich-subject,
+/enrich_earliest_date,
+/enrich_date,
+/enrich-type,
+/enrich-format,
+/enrich_location,
+/copy_prop?prop=originalRecord%2Fcollection&to_prop=dataProvider,
+/enrich_language,
+/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fname&substitution=iso639_3,
+/copy_prop?prop=provider%2Fname&to_prop=dataProvider,
+    /copy_prop?prop=sourceResource%2Fdescription&to_prop=sourceResource%2Ftitle,(1x)
+/set_prop?prop=sourceResource%2FstateLocatedIn&value=California,
+/enrich_location?prop=sourceResource%2FstateLocatedIn,
+/shred?prop=sourceResource%2Fsubject%2Fname,
+/shred?prop=sourceResource%2Fcreator,
+/shred?prop=sourceResource%2Ftype,
+/filter_fields?keys=sourceResource,
+/required-values-from-collection-registry?field=rights&mode=fill,
+/required-values-from-collection-registry?field=type&mode=(overwrite (1x) | fill (5x))
+/required-values-from-collection-registry?field=title&mode=fill,
+/set-ucldc-dataprovider,
+/dedupe-sourceresource,
+/validate_mapv3
+```
+
+### `/select-id?prop=id,/dpla_mapper?mapper_type=sjsu_islandora,`
+
+6 unique enrichments
+28 EC items in common 
+2 common EC item has 2 different parameters
+5 different locations within the EC chain in which unique items are added
+
+```
+/select-id?prop=id,
+/dpla_mapper?mapper_type=sjsu_islandora,
+    /strip_html, (2x)
+/cleanup_value,
+/move_date_values?prop=sourceResource%2Fsubject,
+/move_date_values?prop=sourceResource%2Fspatial,
+/shred?prop=sourceResource%2Fspatial&delim=--,
+/enrich-subject,
+/enrich_earliest_date,
+/enrich_date,
+/enrich-type,
+/enrich-format,
+    /enrich_location, (5x)
+/copy_prop?prop=originalRecord%2Fcollection&to_prop=dataProvider,
+/enrich_language,
+/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fname&substitution=iso639_3,
+/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fiso639_3&substitution=iso639_3&inverse=True,
+/copy_prop?prop=provider%2Fname&to_prop=dataProvider&(skip_if_exists=true (2x) |no_overwrite=True (4x)),
+    /copy_prop\?prop=sourceResource%2Fspatial&to_prop=sourceResource%2Ftemporal&skip_if_exists=true,
+/set_prop\?prop=sourceResource%2FstateLocatedIn&value=California,
+/enrich_location?prop=sourceResource%2FstateLocatedIn,
+/shred?prop=sourceResource%2Fsubject%2Fname,
+/shred?prop=sourceResource%2Fcreator,
+/shred?prop=sourceResource%2Ftype,
+/filter_fields?keys=sourceResource,
+/required-values-from-collection-registry?field=rights&mode=fill,
+/required-values-from-collection-registry?field=type&mode=(fill (4x) |overwrite (2x)),
+/required-values-from-collection-registry\?field=title&mode=fill,
+/set-ucldc-dataprovider,
+    /drop-long-values?field=description&max_length=250, (2x)
+/dedupe-sourceresource,
+/validate_mapv3,
+    /unset_prop?prop=sourceResource%2Fspatial(1x)
+```
+
+### /select-id?prop=id,/dpla_mapper?mapper_type=up_oai_dc,
+
+6 unique enrichments
+28 EC items in common 
+1 common EC item has 2 different parameters
+2 different locations within the EC chain in which unique items are added
+
+```
+/select-id?prop=id,
+/dpla_mapper?mapper_type=up_oai_dc,
+    /strip_html, (4x) OR /strip_html,/drop-long-values?field=description&max_length=150, (1x)
+/cleanup_value,
+/move_date_values?prop=sourceResource%2Fsubject,
+/move_date_values?prop=sourceResource%2Fspatial,
+/shred?prop=sourceResource%2Fspatial&delim=--,
+    /drop-long-values?field=description&max_length=150, (2x)
+/enrich-subject,
+/enrich_earliest_date,
+/enrich_date,
+/enrich-type,
+/enrich-format,
+/enrich_location,
+/copy_prop?prop=originalRecord%2Fcollection&to_prop=dataProvider,
+/enrich_language,
+/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fname&substitution=iso639_3,
+/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fiso639_3&substitution=iso639_3&inverse=True,
+/copy_prop?prop=provider%2Fname&to_prop=dataProvider&skip_if_exists=true,
+/set_prop?prop=sourceResource%2FstateLocatedIn&value=California,
+/enrich_location?prop=sourceResource%2FstateLocatedIn,
+/shred?prop=sourceResource%2Fsubject%2Fname,
+/shred?prop=sourceResource%2Fcreator,
+/shred?prop=sourceResource%2Ftype,
+/filter_fields?keys=sourceResource,
+/required-values-from-collection-registry?field=rights&mode=fill,
+/required-values-from-collection-registry?field=type&mode=(fill (4x) | overwrite (2x))
+/required-values-from-collection-registry?field=title&mode=fill,
+/set-ucldc-dataprovider,
+/dedupe-sourceresource,
+/validate_mapv3
