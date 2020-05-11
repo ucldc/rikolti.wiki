@@ -135,6 +135,7 @@ sjsu_islandora (1 EC)
 /set-ucldc-dataprovider,
 /dedupe-sourceresource,
 /validate_mapv3
+```
 
 The one outlier is similar up to enrich location, but then skips all the registry required values, the set-ucldc-dataprovider item, and the dedupe sourceresource item:
 
