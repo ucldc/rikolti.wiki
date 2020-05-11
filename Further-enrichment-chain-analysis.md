@@ -89,6 +89,122 @@ There are 4 variations of the Nuxeo enrichment chain and all account for the enr
 
 The second chain deviates in that it removes `/enrich-type`. The third chain deviates in that it removes `/enrich-type` and sets `mode=overwrite` in this item: `/required-values-from-collection-registry?field=type&mode=overwrite` instead of `mode=fill`
 
+## `(/)?select-oac-id`
+
+14 unique ECs all begin with this selector across 4 different mappers: 
+oac_dc (10 ECs)
+oac_dc_suppress_publisher, (2 ECs)
+oac_dc_suppress_desc_2, (1 EC)
+sjsu_islandora (1 EC)
+
+### `select-oac-id,/dpla_mapper?mapper_type=oac_dc`
+
+9 ECs are all similar with one outlier:
+30 EC items in common 
+2 common EC items have 2 different parameters
+1 different location within the EC chain in which unique items are added
+```
+'(/)?select-oac-id, (2 without preceding /), (7 with it)
+/dpla_mapper?mapper_type=oac_dc,
+/strip_html,
+/set_context,
+/cleanup_value,
+/move_date_values?prop=sourceResource%2Fsubject,
+/move_date_values?prop=sourceResource%2Fspatial,
+/shred?prop=sourceResource%2Fspatial&delim=--,
+/capitalize_value?exclude=sourceResource%2Frelation,
+/enrich-subject,
+/enrich_earliest_date,
+/enrich_date,
+/enrich_date?prop=sourceResource%2Fdate,
+/enrich-type,
+/enrich-format,
+/enrich_location,
+/copy_prop?prop=sourceResource%2Fpublisher&to_prop=dataProvider,
+/enrich_language,
+/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fname&substitution=iso639_3,
+/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fiso639_3&substitution=iso639_3&inverse=True,
+/copy_prop?prop=provider%2Fname&to_prop=dataProvider&skip_if_exists=True,
+/set_prop?prop=sourceResource%2FstateLocatedIn&value=California,
+/enrich_location?prop=sourceResource%2FstateLocatedIn,
+    /replace_regex?prop=sourceResource%2Fpublisher&regex=%5C%24%5CS&new=--, (1x)
+/filter_fields?keys=sourceResource,
+/required-values-from-collection-registry?field=rights&mode=(fill (8x) |overwrite (1x)),
+/required-values-from-collection-registry?field=type&mode=(fill (7x) | overwrite (2x)),
+/required-values-from-collection-registry?field=title&mode=fill,
+/set-ucldc-dataprovider,
+/dedupe-sourceresource,
+/validate_mapv3
+
+The one outlier is similar up to enrich location, but then skips all the registry required values, the set-ucldc-dataprovider item, and the dedupe sourceresource item:
+
+```
+/select-oac-id,
+/dpla_mapper?mapper_type=oac_dc,
+/strip_html,
+/set_context,
+/cleanup_value,
+/move_date_values?prop=sourceResource%2Fsubject,
+/move_date_values?prop=sourceResource%2Fspatial,
+/shred?prop=sourceResource%2Fspatial&delim=--,
+/capitalize_value?exclude=sourceResource%2Frelation,
+/enrich-subject,
+/enrich_earliest_date,
+/enrich_date,
+/enrich-type,
+/enrich-format,
+/enrich_location,
+/geocode,
+/copy_prop?prop=sourceResource%2Fpublisher&to_prop=dataProvider,
+/enrich_language,
+/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fname&substitution=iso639_3,
+/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fiso639_3&substitution=iso639_3&inverse=True,
+/copy_prop?prop=provider%2Fname&to_prop=dataProvider&skip_if_exists=True,
+/set_prop?prop=sourceResource%2FstateLocatedIn&value=California,
+/enrich_location?prop=sourceResource%2FstateLocatedIn,
+/validate_mapv3
+```
+
+### `select-oac-id,/dpla_mapper?mapper_type=oac_dsc_suppress_publisher (2x)|sjsu_islandora (1x)|oac_dc_suppress_dsc_2 (1x)`
+
+4 ECs are all similar with one outlier:
+?? EC items in common 
+? common EC items have 2 different parameters
+? different location within the EC chain in which unique items are added
+
+```
+/select-oac-id,
+/dpla_mapper?mapper_type=oac_dc_suppress_publisher (2x) | sjsu_islandora (1x) | oac_dc_suppress_desc_2 (1x)
+/strip_html,
+/set_context,
+/cleanup_value,
+/move_date_values?prop=sourceResource%2Fsubject,
+/move_date_values?prop=sourceResource%2Fspatial,
+/shred?prop=sourceResource%2Fspatial&delim=--,
+/capitalize_value?exclude=sourceResource%2Frelation,
+/enrich-subject,
+/enrich_earliest_date,
+/enrich_date,
+/enrich_date?prop=sourceResource%2Fdate,
+/enrich-type,
+/enrich-format,
+/enrich_location,
+    /copy_prop?prop=sourceResource%2Fpublisher&to_prop=dataProvider (for oac_suppress_desc_2 & sjsu_islandora)
+/enrich_language,
+/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fname&substitution=iso639_3,
+/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fiso639_3&substitution=iso639_3&inverse=True,
+/copy_prop?prop=provider%2Fname&to_prop=dataProvider&skip_if_exists=True,
+/set_prop?prop=sourceResource%2FstateLocatedIn&value=California,
+/enrich_location?prop=sourceResource%2FstateLocatedIn,
+/filter_fields?keys=sourceResource,
+/required-values-from-collection-registry?field=rights&mode=fill,
+/required-values-from-collection-registry?field=type&mode=(fill (3x)|overwrite (1x)),
+/required-values-from-collection-registry?field=title&mode=fill,
+/set-ucldc-dataprovider,
+/dedupe-sourceresource,
+/validate_mapv3
+```
+
 ## `/select-id?prop=id` 
 
 Since this first ec item appears in 91 unique enrichment chains across 1,163 collections, it made some sense to split these out by mapper. This is the list of mappers and their counts across the 91 unique enrichment chains:
