@@ -70,10 +70,10 @@ Once I scrape the mappers, analyzing the remaining enrichment chains shows there
 
 There are 4 variations of the Nuxeo enrichment chain and all account for the enrichment chain that starts with `/select-id?prop=uid`. 2 of them are different only in whitespace representation: an `\r\n` at every line break vs. just an `\n` at every line break, so let us call them the same.  
 
-All three remaining enrichment chains are similar but for two parameters:
+All three remaining enrichment chains are similar but for two parameters: 
 
-    1. enrich type bool?
-    2. type fill vs. type overwrite
+   1. enrich type bool?
+   2. type fill vs. type overwrite
 
 ```	
 /select-id?prop=uid,
