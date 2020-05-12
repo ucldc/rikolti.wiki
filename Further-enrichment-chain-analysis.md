@@ -68,36 +68,34 @@ Once I scrape the mappers, analyzing the remaining enrichment chains shows there
 
 ## `/select-id?prop=uid` aka: Nuxeo enrichment chains (222 collections)
 
-There are 4 variations of the Nuxeo enrichment chain and all account for the enrichment chain that starts with `/select-id?prop=uid`
+There are 4 variations of the Nuxeo enrichment chain and all account for the enrichment chain that starts with `/select-id?prop=uid`. 2 of them are different only in whitespace representation: an `\r\n` at every line break vs. just an `\n` at every line break, so let us call them the same.  
 
-2 of them are different only in whitespace representation: an `\r\n` at every line break vs. just an `\n` at every line break. The remaining 3 unique enrichment chains are quite similar. Looking at one of the chains: 
+All three remaining enrichment chains are similar but for two parameters:
+    1. enrich type bool?
+    2. type fill vs. type overwrite
 
 ```	
-/select-id?prop=uid
-/dpla_mapper?mapper_type=ucldc_nuxeo
-/enrich_earliest_date
-/enrich_date
-/enrich-type
-/filter_fields?keys=sourceResource
-/required-values-from-collection-registry?field=rights&mode=fill
-/required-values-from-collection-registry?field=type&mode=fill
-/required-values-from-collection-registry?field=title&mode=fill
-/set-ucldc-dataprovider
-/dedupe-sourceresource
-/validate_mapv3'
+/select-id?prop=uid,
+/dpla_mapper?mapper_type=ucldc_nuxeo,
+/enrich_earliest_date,
+/enrich_date,
+    /enrich-type, (1x)
+/filter_fields?keys=sourceResource,
+/required-values-from-collection-registry?field=rights&mode=fill,
+/required-values-from-collection-registry?field=type&mode=(fill (2x)|overwrite (1x)),
+/required-values-from-collection-registry?field=title&mode=fill,
+/set-ucldc-dataprovider,
+/dedupe-sourceresource,
+/validate_mapv3
 ```
-
-The second chain deviates in that it removes `/enrich-type`. The third chain deviates in that it removes `/enrich-type` and sets `mode=overwrite` in this item: `/required-values-from-collection-registry?field=type&mode=overwrite` instead of `mode=fill`
 
 ## `(/)?select-oac-id`
 
-14 unique ECs all begin with this selector across 4 different mappers: oac_dc (10 ECs), oac_dc_suppress_publisher (2 ECs), oac_dc_suppress_desc_2 (1 EC), sjsu_islandora (1 EC). 1 EC with mapper oac_dc is an obvious outlier, but looking at the other 13 all together: 
+14 unique ECs all begin with this selector across 4 different mappers: oac_dc (10 ECs), oac_dc_suppress_publisher (2 ECs), oac_dc_suppress_desc_2 (1 EC), sjsu_islandora (1 EC). 1 EC with mapper oac_dc is an obvious outlier.
 
-### `select-oac-id,`
-
-9 ECs are all similar with one outlier:
+The remaining 13 ECs are all similar but for 6 parameters:
 6 parameters: 
-   1. forward /
+   1. forward / prefixing "select-oac-id"
    2. mapper type 
    3. copy publisher bool?
    4. regex bool?
@@ -106,7 +104,7 @@ The second chain deviates in that it removes `/enrich-type`. The third chain dev
 
 ```
 (/)?select-oac-id,		(2x without, 11x with)
-/dpla_mapper?mapper_type=(oac_dc_suppress_publisher(2x)|oac_dc_suppress_desc_2 (1x)|oac_dc (9x)|sjsu_islandora(1x)),
+/dpla_mapper?mapper_type=(oac_dc_suppress_publisher (2x)|oac_dc_suppress_desc_2 (1x)|oac_dc (9x)|sjsu_islandora (1x)),
 /strip_html,
 /set_context,
 /cleanup_value,
@@ -130,8 +128,8 @@ The second chain deviates in that it removes `/enrich-type`. The third chain dev
 /enrich_location?prop=sourceResource%2FstateLocatedIn,
     /replace_regex?prop=sourceResource%2Fpublisher&regex=%5C%24%5CS&new=--, (1x)
 /filter_fields?keys=sourceResource,
-/required-values-from-collection-registry?(field=rights&mode=fill (12x)|field=rights&mode=overwrite(1x)),
-/required-values-from-collection-registry?(field=type&mode=fill(10x)|field=type&mode=overwrite(3x)),
+/required-values-from-collection-registry?field=rights&mode=(fill (12x)|overwrite (1x)),
+/required-values-from-collection-registry?field=type&mode=(fill (10x)|overwrite (3x)),
 /required-values-from-collection-registry?field=title&mode=fill,
 /set-ucldc-dataprovider,
 /dedupe-sourceresource,
