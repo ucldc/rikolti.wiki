@@ -379,6 +379,39 @@ SHRED =
    /validate_map (1x) | /validate_mapv3 (73x)
 ```
 
+The one outlier: 
+
+```
+/select-id?prop=id,
+/dpla_mapper?mapper_type=usc_oai_dc,
+/cleanup_value,
+/move_date_values?prop=sourceResource%2Fsubject,
+/move_date_values?prop=sourceResource%2Fspatial,
+/shred?prop=sourceResource%2Fspatial&delim=--,
+/enrich_earliest_date,
+/enrich_date,
+unescape-xhtml-entities?field=sourceResource,
+/enrich-subject,
+/enrich-type,
+/enrich-format,
+/enrich_location,
+/copy_prop?prop=originalRecord%2Fcollection&to_prop=dataProvider,
+/enrich_language,
+/copy_prop?prop=provider%2Fname&to_prop=dataProvider&no_overwrite=True,
+/set_prop?prop=sourceResource%2FstateLocatedIn&value=California,
+/enrich_location?prop=sourceResource%2FstateLocatedIn,
+/shred?prop=sourceResource%2Fsubject%2Fname,
+/shred?prop=sourceResource%2Fcreator,
+/shred?prop=sourceResource%2Ftype,
+/filter_fields?keys=sourceResource,
+/required-values-from-collection-registry?field=rights&mode=fill,
+/required-values-from-collection-registry?field=type&mode=fill,
+/required-values-from-collection-registry?field=title&mode=fill,
+/set-ucldc-dataprovider,
+/dedupe-sourceresource,
+/validate_mapv3
+```
+
 ### `/select-id?prop=id,/dpla_mapper?mapper_type=omeka,`
 
 6 unique enrichments
