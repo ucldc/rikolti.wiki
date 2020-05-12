@@ -66,6 +66,46 @@ Once I scrape the mappers, analyzing the remaining enrichment chains shows there
 
 # Splitting mappers by 1st enrichment chain item
 
+## `/select-cmis-atom-id`
+
+2 unique ECs over 34 collections; 1 parameter
+
+   1. /required-values-from-collection-registry?field=type&mode=(fill (31x)| overwrite (2x)),
+
+```
+/select-cmis-atom-id,
+/dpla_mapper?mapper_type=cmis_atom,
+/strip_html,
+/set_context,
+/cleanup_value,
+/move_date_values?prop=sourceResource%2Fsubject,
+/move_date_values?prop=sourceResource%2Fspatial,
+/shred?prop=sourceResource%2Fspatial&delim=--,
+/capitalize_value?exclude=sourceResource%2Frelation,
+/enrich-subject,
+/enrich_earliest_date,
+/enrich_date,
+/enrich_date?prop=sourceResource%2Fdate,
+/enrich-type,
+/enrich-format,
+/enrich_location,
+/copy_prop?prop=sourceResource%2Fpublisher&to_prop=dataProvider,
+/enrich_language,
+/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fname&substitution=iso639_3,
+/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fiso639_3&substitution=iso639_3&inverse=True,
+/copy_prop?prop=provider%2Fname&to_prop=dataProvider&skip_if_exists=True,
+/set_prop?prop=sourceResource%2FstateLocatedIn&value=California,
+/enrich_location?prop=sourceResource%2FstateLocatedIn,
+/filter_fields?keys=sourceResource,
+/required-values-from-collection-registry?field=rights&mode=fill,
+/required-values-from-collection-registry?field=type&mode=(fill (31x)| overwrite (2x)),
+/required-values-from-collection-registry?field=title&mode=fill,
+/set-ucldc-dataprovider,
+/dedupe-sourceresource,
+/validate_mapv3
+```
+
+
 ## `/select-id?prop=uid` aka: Nuxeo enrichment chains (222 collections)
 
 There are 4 variations of the Nuxeo enrichment chain and all account for the enrichment chain that starts with `/select-id?prop=uid`. 2 of them are different only in whitespace representation: an `\r\n` at every line break vs. just an `\n` at every line break, so let us call them the same.  
