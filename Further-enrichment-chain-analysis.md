@@ -261,7 +261,48 @@ SHRED =
 /validate_mapv3 (18x)
 ```
 
-### '/select-id?prop=id,/dpla_mapper?mapper_type=omeka,`
+### `/select-id?prop=id,/dpla_mapper?mapper_type=cavpp_islandora,`
+
+3 unique enrichments serving 200 collections. One variant is just a trailing comma, removing that comma and evaluating the 2 unique chains reveals 1 chain with 1 parameter:
+
+1. /required-values-from-collection-registry?field=type&mode=(fill (183x) | overwrite (17x)),
+
+```
+/select-id?prop=id,
+/dpla_mapper?mapper_type=cavpp_islandora,
+/replace_substring?prop=sourceResource&old=Unknown&new=,
+/strip_html,
+/cleanup_value,
+/move_date_values?prop=sourceResource%2Fsubject,
+/move_date_values?prop=sourceResource%2Fspatial,
+/shred?prop=sourceResource%2Fspatial&delim=--,
+/enrich-subject,
+/enrich_earliest_date,
+/enrich_date,
+/enrich-type,
+/enrich-format,
+/enrich_location,
+/copy_prop?prop=originalRecord%2Fcollection&to_prop=dataProvider,
+/enrich_language,
+/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fname&substitution=iso639_3,
+/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fiso639_3&substitution=iso639_3&inverse=True,
+/copy_prop?prop=provider%2Fname&to_prop=dataProvider&skip_if_exists=true,
+/set_prop?prop=sourceResource%2FstateLocatedIn&value=California,
+/enrich_location?prop=sourceResource%2FstateLocatedIn,
+/shred?prop=sourceResource%2Fsubject%2Fname,
+/shred?prop=sourceResource%2Fcreator,
+/shred?prop=sourceResource%2Ftype,
+/filter_fields?keys=sourceResource,
+/required-values-from-collection-registry?field=rights&mode=fill,
+/required-values-from-collection-registry?field=type&mode=(fill (183x) | overwrite (17x)),
+/required-values-from-collection-registry?field=title&mode=fill,
+/set-ucldc-dataprovider,
+/dedupe-sourceresource,
+/validate_mapv3
+```
+
+
+### `/select-id?prop=id,/dpla_mapper?mapper_type=omeka,`
 
 6 unique enrichments
 27 EC items in common 
