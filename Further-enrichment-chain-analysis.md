@@ -412,6 +412,151 @@ unescape-xhtml-entities?field=sourceResource,
 /validate_mapv3
 ```
 
+### `/select-id?prop=id,/dpla_mapper?mapper_type=calpoly_oai_dc,`
+
+2 unique enrichment chains across 53 collections. Variation because one collection has /enrich-format before /enrich-type, though the rest of the EC is identical:
+
+```
+/select-id?prop=id,
+/dpla_mapper?mapper_type=calpoly_oai_dc,
+/strip_html,
+/cleanup_value,
+/move_date_values?prop=sourceResource%2Fsubject,
+/move_date_values?prop=sourceResource%2Fspatial,
+/shred?prop=sourceResource%2Fspatial&delim=--,
+/enrich-subject,
+/enrich_earliest_date,
+/enrich_date,
+    /enrich-type,/enrich-format, (52x)
+    /enrich-format,/enrich-type, (1x)
+/enrich_location,
+/copy_prop?prop=originalRecord%2Fcollection&to_prop=dataProvider,
+/enrich_language,
+/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fname&substitution=iso639_3,
+/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fiso639_3&substitution=iso639_3&inverse=True,
+/copy_prop?prop=provider%2Fname&to_prop=dataProvider&skip_if_exists=true,
+/set_prop?prop=sourceResource%2FstateLocatedIn&value=California,
+/enrich_location?prop=sourceResource%2FstateLocatedIn,
+/shred?prop=sourceResource%2Fsubject%2Fname,
+/shred?prop=sourceResource%2Fcreator,
+/shred?prop=sourceResource%2Ftype,
+/filter_fields?keys=sourceResource,
+/required-values-from-collection-registry?field=rights&mode=fill,
+/required-values-from-collection-registry?field=type&mode=fill,
+/required-values-from-collection-registry?field=title&mode=fill,
+/set-ucldc-dataprovider,
+/dedupe-sourceresource,
+/validate_mapv3"
+```
+
+### `/select-id?prop=id,/dpla_mapper?mapper_type=chapman_oai_dc,`
+
+2 unique chains across 48 collections, with only one difference:
+
+    1. /required-values-from-collection-registry?field=type&mode=(overwrite (40x)|fill (8x)),
+
+```
+/select-id?prop=id,
+/dpla_mapper?mapper_type=chapman_oai_dc,
+/cleanup_value,
+/move_date_values?prop=sourceResource%2Fsubject,
+/move_date_values?prop=sourceResource%2Fspatial,
+/shred?prop=sourceResource%2Fspatial&delim=--,
+/enrich-subject,
+/enrich_earliest_date,
+/enrich_date,
+/enrich-type,
+/enrich-format,
+/enrich_location,
+/copy_prop?prop=originalRecord%2Fcollection&to_prop=dataProvider,
+/enrich_language,
+/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fname&substitution=iso639_3,
+/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fiso639_3&substitution=iso639_3&inverse=True,
+/copy_prop?prop=provider%2Fname&to_prop=dataProvider&no_overwrite=True,
+/set_prop?prop=sourceResource%2FstateLocatedIn&value=California,
+/enrich_location?prop=sourceResource%2FstateLocatedIn,
+/filter_fields?keys=sourceResource,
+/required-values-from-collection-registry?field=rights&mode=fill,
+/required-values-from-collection-registry?field=type&mode=(overwrite (40x)|fill (8x)),
+/set-ucldc-dataprovider,
+/dedupe-sourceresource,
+/validate_mapv3
+```
+
+### `/select-id?prop=id,/dpla_mapper?mapper_type=chs_islandora,`
+
+1 unique enrichment chain over 43 collections
+
+```
+/select-id?prop=id,
+/dpla_mapper?mapper_type=chs_islandora,
+/strip_html,
+/cleanup_value,
+/move_date_values?prop=sourceResource%2Fsubject,
+/move_date_values?prop=sourceResource%2Fspatial,
+/shred?prop=sourceResource%2Fspatial&delim=--,
+/enrich-subject,
+/enrich_earliest_date,
+/enrich_date,
+/enrich-type,
+/enrich-format,
+/enrich_location,
+/copy_prop?prop=originalRecord%2Fcollection&to_prop=dataProvider,
+/enrich_language,
+/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fname&substitution=iso639_3,
+/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fiso639_3&substitution=iso639_3&inverse=True,
+/copy_prop?prop=provider%2Fname&to_prop=dataProvider&skip_if_exists=true,
+/set_prop?prop=sourceResource%2FstateLocatedIn&value=California,
+/enrich_location?prop=sourceResource%2FstateLocatedIn,
+/shred?prop=sourceResource%2Fsubject%2Fname,
+/shred?prop=sourceResource%2Fcreator,
+/shred?prop=sourceResource%2Ftype,
+/filter_fields?keys=sourceResource,
+/required-values-from-collection-registry?field=rights&mode=fill,
+/required-values-from-collection-registry?field=type&mode=fill,
+/required-values-from-collection-registry?field=title&mode=fill,
+/set-ucldc-dataprovider,
+/dedupe-sourceresource,
+/validate_mapv3
+```
+
+### `/select-id?prop=id,/dpla_mapper?mapper_type=flickr_sppl,`
+
+2 unique ECs over 33 collections variants on type=fill (30)|overwrite(3)
+
+```
+/select-id?prop=id,
+/dpla_mapper?mapper_type=flickr_sppl,
+/strip_html,
+/set_context,
+/cleanup_value,
+/move_date_values?prop=sourceResource%2Fsubject,
+/move_date_values?prop=sourceResource%2Fspatial,
+/shred?prop=sourceResource%2Fspatial&delim=--,
+/capitalize_value?exclude=sourceResource%2Frelation,
+/enrich-subject,
+/enrich_earliest_date,
+/enrich_date,
+/enrich_date?prop=sourceResource%2Fdate,
+/enrich-type,
+/enrich-format,
+/enrich_location,
+/copy_prop?prop=sourceResource%2Fpublisher&to_prop=dataProvider,
+/enrich_language,
+/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fname&substitution=iso639_3,
+/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fiso639_3&substitution=iso639_3&inverse=True,
+/copy_prop?prop=provider%2Fname&to_prop=dataProvider&skip_if_exists=True,
+/set_prop?prop=sourceResource%2FstateLocatedIn&value=California,
+/enrich_location?prop=sourceResource%2FstateLocatedIn,
+/filter_fields?keys=sourceResource,
+/required-values-from-collection-registry?field=rights&mode=fill,
+/required-values-from-collection-registry?field=type&mode=(fill (30x)|overwrite (3x)),
+/required-values-from-collection-registry?field=title&mode=fill,
+/set-ucldc-dataprovider,
+/dedupe-sourceresource,
+/validate_mapv3
+```
+
 ### `/select-id?prop=id,/dpla_mapper?mapper_type=omeka,`
 
 6 unique enrichments
