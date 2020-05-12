@@ -227,42 +227,6 @@ SHRED =
 /filter_fields\?keys=sourceResource,
 ```
 
-One combined chain = 
-```
-/select-id?prop=id, (18x)
-/dpla_mapper?mapper_type=contentdm_oai_dc, (18x)
-/drop-long-values?field=description&max_length=150, (2x)
-/strip_html, (5x)
-/cleanup_value, (18x)
-/move_date_values?prop=sourceResource%2Fsubject, (18x)
-/move_date_values?prop=sourceResource%2Fspatial, (18x)
-/shred?prop=sourceResource%2Fspatial&delim=--', (17x)
-/shred?prop=sourceResource%2Fdescription&delim=%3Cbr%3E', (1x)
-/drop-long-values?field=description&max_length=150', (1x)
-/enrich-subject, (18x)
-/enrich_earliest_date, (18x)
-/enrich_date, (18x)
-/enrich-type, (18x)
-/enrich-format, (18x)
-/enrich_location, (18x)
-/copy_prop?prop=originalRecord%2Fcollection&to_prop=dataProvider, (18x)
-/enrich_language, (18x)
-/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fname&substitution=iso639_3, (18x)
-/lookup? prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fiso639_3&substitution=iso639_3&inverse=True, (18x)
-/copy_prop?prop=provider%2Fname&to_prop=dataProvider(&no_overwrite=True (15x) | &skip_if_exists=True (2x)), (18x)
-/set_prop\?prop=sourceResource%2FstateLocatedIn&value=California, (18x)
-/enrich_location\?prop=sourceResource%2FstateLocatedIn, (18x)
-SHRED (17x) | /filter_fields?keys=sourceResource, (1x)
-/required-values-from-collection-registry\?field=rights&mode=(fill (16x) | overwrite (2x))
-/required-values-from-collection-registry?field=type&mode=(fill (14x) | overwrite (4x))
-/required-values-from-collection-registry\?field=title&mode=fill, (9x)
-/set-ucldc-dataprovider, (18x)
-/drop-long-values?field=description&max_length=250, (3x)
-/dedupe-sourceresource, (18x)
-/validate_mapv3 (18x)
-```
-
-Only the common pieces: 
 ```
 /select-id?prop=id,
 /dpla_mapper?mapper_type=contentdm_oai_dc,
