@@ -301,6 +301,42 @@ SHRED =
 /validate_mapv3
 ```
 
+### `/select-id?prop=id,(.*)/dpla_mapper?mapper_type=ucsd_blacklight_dc,`
+
+2 unique enrichments with 1 parameter between the two; ucsd_blacklight_dc *always* has jsonfy-prop between select-id and the mapper:
+
+```
+/select-id?prop=id,
+/jsonfy-prop,
+/dpla_mapper?mapper_type=ucsd_blacklight_dc,
+/strip_html,
+/set_context,
+/cleanup_value,
+/move_date_values?prop=sourceResource%2Fsubject,
+/move_date_values?prop=sourceResource%2Fspatial,
+/shred?prop=sourceResource%2Fspatial&delim=--,
+/capitalize_value?exclude=sourceResource%2Frelation,
+/enrich-subject,
+/enrich_earliest_date,
+/enrich_date,
+/enrich_date?prop=sourceResource%2Fdate,
+/enrich-type,
+/enrich-format,
+/copy_prop?prop=sourceResource%4Fpublisher&to_prop=dataProvider,
+/enrich_language,
+/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fname&substitution=iso639_3,
+/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fiso639_3&substitution=iso639_3&inverse=True,
+/copy_prop?prop=provider%2Fname&to_prop=dataProvider&skip_if_exists=True,
+/set_prop?prop=sourceResource%2FstateLocatedIn&value=California,
+/enrich_location?prop=sourceResource%2FstateLocatedIn,
+/filter_fields?keys=sourceResource,
+/required-values-from-collection-registry?field=rights&mode=fill,
+/required-values-from-collection-registry?field=type&mode=(fill (110x)|overwrite (85x)),
+/required-values-from-collection-registry?field=title&mode=fill,
+/set-ucldc-dataprovider,
+/dedupe-sourceresource,
+/validate_mapv3
+```
 
 ### `/select-id?prop=id,/dpla_mapper?mapper_type=omeka,`
 
