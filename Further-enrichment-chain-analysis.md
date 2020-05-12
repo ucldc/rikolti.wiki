@@ -91,21 +91,22 @@ The second chain deviates in that it removes `/enrich-type`. The third chain dev
 
 ## `(/)?select-oac-id`
 
-14 unique ECs all begin with this selector across 4 different mappers: 
-oac_dc (10 ECs)
-oac_dc_suppress_publisher, (2 ECs)
-oac_dc_suppress_desc_2, (1 EC)
-sjsu_islandora (1 EC)
+14 unique ECs all begin with this selector across 4 different mappers: oac_dc (10 ECs), oac_dc_suppress_publisher (2 ECs), oac_dc_suppress_desc_2 (1 EC), sjsu_islandora (1 EC). 1 EC with mapper oac_dc is an obvious outlier, but looking at the other 13 all together: 
 
-### `select-oac-id,/dpla_mapper?mapper_type=oac_dc`
+### `select-oac-id,`
 
 9 ECs are all similar with one outlier:
-30 EC items in common 
-2 common EC items have 2 different parameters
-1 different location within the EC chain in which unique items are added
+6 parameters: 
+   1. forward /
+   2. mapper type 
+   3. copy publisher bool?
+   4. regex bool?
+   5. rights fill vs. rights overwrite 
+   6. type fill vs. type overwrite
+
 ```
-'(/)?select-oac-id, (2 without preceding /), (7 with it)
-/dpla_mapper?mapper_type=oac_dc,
+(/)?select-oac-id,		(2x without, 11x with)
+/dpla_mapper?mapper_type=(oac_dc_suppress_publisher(2x)|oac_dc_suppress_desc_2 (1x)|oac_dc (9x)|sjsu_islandora(1x)),
 /strip_html,
 /set_context,
 /cleanup_value,
@@ -120,7 +121,7 @@ sjsu_islandora (1 EC)
 /enrich-type,
 /enrich-format,
 /enrich_location,
-/copy_prop?prop=sourceResource%2Fpublisher&to_prop=dataProvider,
+    /copy_prop?prop=sourceResource%2Fpublisher&to_prop=dataProvider, (11x - the two suppress publisher mappers are missing this, duh)
 /enrich_language,
 /lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fname&substitution=iso639_3,
 /lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fiso639_3&substitution=iso639_3&inverse=True,
@@ -129,16 +130,15 @@ sjsu_islandora (1 EC)
 /enrich_location?prop=sourceResource%2FstateLocatedIn,
     /replace_regex?prop=sourceResource%2Fpublisher&regex=%5C%24%5CS&new=--, (1x)
 /filter_fields?keys=sourceResource,
-/required-values-from-collection-registry?field=rights&mode=(fill (8x) |overwrite (1x)),
-/required-values-from-collection-registry?field=type&mode=(fill (7x) | overwrite (2x)),
+/required-values-from-collection-registry?(field=rights&mode=fill (12x)|field=rights&mode=overwrite(1x)),
+/required-values-from-collection-registry?(field=type&mode=fill(10x)|field=type&mode=overwrite(3x)),
 /required-values-from-collection-registry?field=title&mode=fill,
 /set-ucldc-dataprovider,
 /dedupe-sourceresource,
 /validate_mapv3
 ```
 
-The one outlier is similar up to enrich location, but then skips all the registry required values, the set-ucldc-dataprovider item, and the dedupe sourceresource item:
-
+The weird outlier: 
 ```
 /select-oac-id,
 /dpla_mapper?mapper_type=oac_dc,
@@ -163,47 +163,7 @@ The one outlier is similar up to enrich location, but then skips all the registr
 /copy_prop?prop=provider%2Fname&to_prop=dataProvider&skip_if_exists=True,
 /set_prop?prop=sourceResource%2FstateLocatedIn&value=California,
 /enrich_location?prop=sourceResource%2FstateLocatedIn,
-/validate_mapv3
-```
-
-### `select-oac-id,/dpla_mapper?mapper_type=oac_dsc_suppress_publisher (2x)|sjsu_islandora (1x)|oac_dc_suppress_dsc_2 (1x)`
-
-4 ECs are all similar with one outlier:
-?? EC items in common 
-? common EC items have 2 different parameters
-? different location within the EC chain in which unique items are added
-
-```
-/select-oac-id,
-/dpla_mapper?mapper_type=oac_dc_suppress_publisher (2x) | sjsu_islandora (1x) | oac_dc_suppress_desc_2 (1x)
-/strip_html,
-/set_context,
-/cleanup_value,
-/move_date_values?prop=sourceResource%2Fsubject,
-/move_date_values?prop=sourceResource%2Fspatial,
-/shred?prop=sourceResource%2Fspatial&delim=--,
-/capitalize_value?exclude=sourceResource%2Frelation,
-/enrich-subject,
-/enrich_earliest_date,
-/enrich_date,
-/enrich_date?prop=sourceResource%2Fdate,
-/enrich-type,
-/enrich-format,
-/enrich_location,
-    /copy_prop?prop=sourceResource%2Fpublisher&to_prop=dataProvider (for oac_suppress_desc_2 & sjsu_islandora)
-/enrich_language,
-/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fname&substitution=iso639_3,
-/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fiso639_3&substitution=iso639_3&inverse=True,
-/copy_prop?prop=provider%2Fname&to_prop=dataProvider&skip_if_exists=True,
-/set_prop?prop=sourceResource%2FstateLocatedIn&value=California,
-/enrich_location?prop=sourceResource%2FstateLocatedIn,
-/filter_fields?keys=sourceResource,
-/required-values-from-collection-registry?field=rights&mode=fill,
-/required-values-from-collection-registry?field=type&mode=(fill (3x)|overwrite (1x)),
-/required-values-from-collection-registry?field=title&mode=fill,
-/set-ucldc-dataprovider,
-/dedupe-sourceresource,
-/validate_mapv3
+/validate_mapv3',
 ```
 
 ## `/select-id?prop=id` 
