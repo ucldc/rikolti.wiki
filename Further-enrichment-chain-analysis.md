@@ -169,48 +169,47 @@ The weird outlier:
 
 Since this first ec item appears in 91 unique enrichment chains across 1,163 collections, it made some sense to split these out by mapper. This is the list of mappers and their counts across the 91 unique enrichment chains:
 
-| Mapper Type | Num Unique ECs |
-| --- | --- |
-| `mapper_type=contentdm_oai_dc`| 18|
-| `mapper_type=omeka`| 6|
-| `mapper_type=sjsu_islandora`| 6|
-| `mapper_type=up_oai_dc`| 6|
-| `mapper_type=usc_oai_dc`| 5|
-| `mapper_type=youtube_video_snippet`| 4|
-| `mapper_type=cavpp_islandora`| 3|
-| `mapper_type=calpoly_oai_dc`| 2|
-| `mapper_type=chapman_oai_dc`| 2|
-| `mapper_type=csu_sac_oai_dc`| 2|
-| `mapper_type=csudh_contentdm_oai_dc`| 2|
-| `mapper_type=flickr_api`| 2|
-| `mapper_type=flickr_sppl`| 2|
-| `mapper_type=islandora_oai_dc`| 2|
-| `mapper_type=lapl_oai`| 2|
-| `mapper_type=omeka_nothumb`| 2|
-| `mapper_type=quartex_oai`| 2|
-| `mapper_type=ucsd_blacklight_dc`| 2|
-| `mapper_type=yosemite_oai_dc`| 2|
-| `mapper_type=black_gold_oai`| 1|
-| `mapper_type=burbank_islandora`| 1|
-| `mapper_type=califa_oai_dc`| 1|
-| `mapper_type=caltech_restrict`| 1|
-| `mapper_type=cca_vault_oai_dc`| 1|
-| `mapper_type=chico_oai_dc`| 1|
-| `mapper_type=chs_islandora`| 1|
-| `mapper_type=contentdm_oai_dc_get_sound_thumbs`| 1|
-| `mapper_type=csa_omeka`| 1|
-| `mapper_type=csu_dspace_mets`| 1|
-| `mapper_type=csuci_mets`| 1|
-| `mapper_type=flickr_sdasm`| 1|
-| `mapper_type=internet_archive`| 1|
-| `mapper_type=lapl_26096`| 1|
-| `mapper_type=pspl_oai_dc`| 1|
-| `mapper_type=tv_academy_oai_dc`| 1|
-| `mapper_type=ucb_bampfa_solr`| 1|
-| `mapper_type=ucb_tind_marc`| 1|
-| `mapper_type=ucb_tind_oai`| 1|
-| `mapper_type=uci_didl`| 1|
-| `mapper_type=ucsc_oai_dpla`| 1 |
+| Mapper Type | Num Unique ECs | Num Collections |
+| --- | --- | --- |
+| `mapper_type=contentdm_oai_dc`| 18| 284 |
+| `mapper_type=cavpp_islandora`| 3| 200 |
+| `mapper_type=ucsd_blacklight_dc`| 2|195|
+| `mapper_type=usc_oai_dc`| 5| 75 |
+| `mapper_type=calpoly_oai_dc`| 2| 53 |
+| `mapper_type=chapman_oai_dc`| 2| 48 |
+| `mapper_type=chs_islandora`| 1|43|
+| `mapper_type=flickr_sppl`| 2|33|
+| `mapper_type=csa_omeka`| 1|29|
+| `mapper_type=up_oai_dc`| 6| 27|
+| `mapper_type=sjsu_islandora`| 6| 25|
+| `mapper_type=youtube_video_snippet`| 4| 18|
+| `mapper_type=quartex_oai`| 2|18|
+| `mapper_type=omeka`| 6| 12 |
+| `mapper_type=csudh_contentdm_oai_dc`| 2|11|
+| `mapper_type=burbank_islandora`| 1|11|
+| `mapper_type=lapl_oai`| 2|10|
+| `mapper_type=islandora_oai_dc`| 2| 9|
+| `mapper_type=pspl_oai_dc`| 1|8|
+| `mapper_type=black_gold_oai`| 1|8|
+| `mapper_type=chico_oai_dc`| 1|7|
+| `mapper_type=flickr_sdasm`| 1|5|
+| `mapper_type=flickr_api`| 2|4|
+| `mapper_type=cca_vault_oai_dc`| 1|4|
+| `mapper_type=omeka_nothumb`| 2|3|
+| `mapper_type=ucb_tind_marc`| 1|3|
+| `mapper_type=uci_didl`| 1|3|
+| `mapper_type=csu_sac_oai_dc`| 2| 2|
+| `mapper_type=yosemite_oai_dc`| 2|2|
+| `mapper_type=caltech_restrict`| 1|2|
+| `mapper_type=ucsc_oai_dpla`| 1 |2|
+| `mapper_type=lapl_26096`| 1|1|
+| `mapper_type=califa_oai_dc`| 1|1|
+| `mapper_type=contentdm_oai_dc_get_sound_thumbs`| 1|1|
+| `mapper_type=ucb_bampfa_solr`| 1|1|
+| `mapper_type=csuci_mets`| 1|1|
+| `mapper_type=csu_dspace_mets`| 1|1|
+| `mapper_type=tv_academy_oai_dc`| 1|1|
+| `mapper_type=ucb_tind_oai`| 1|1|
 
 ### '/select-id?prop=id,/dpla_mapper?mapper_type=contentdm_oai_dc,`
 
