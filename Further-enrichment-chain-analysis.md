@@ -71,6 +71,7 @@ Once I scrape the mappers, analyzing the remaining enrichment chains shows there
 There are 4 variations of the Nuxeo enrichment chain and all account for the enrichment chain that starts with `/select-id?prop=uid`. 2 of them are different only in whitespace representation: an `\r\n` at every line break vs. just an `\n` at every line break, so let us call them the same.  
 
 All three remaining enrichment chains are similar but for two parameters:
+
     1. enrich type bool?
     2. type fill vs. type overwrite
 
@@ -94,7 +95,7 @@ All three remaining enrichment chains are similar but for two parameters:
 14 unique ECs all begin with this selector across 4 different mappers: oac_dc (10 ECs), oac_dc_suppress_publisher (2 ECs), oac_dc_suppress_desc_2 (1 EC), sjsu_islandora (1 EC). 1 EC with mapper oac_dc is an obvious outlier.
 
 The remaining 13 ECs are all similar but for 6 parameters:
-6 parameters: 
+
    1. forward / prefixing "select-oac-id"
    2. mapper type 
    3. copy publisher bool?
