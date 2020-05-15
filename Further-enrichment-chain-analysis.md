@@ -10,7 +10,7 @@ python manage.py shell
 ```python
 from library_collection.models import Collection
 rich_collection = Collection.objects.exclude(enrichments_item__exact='').exclude(harvest_type__exact='X')
-print(len(rich_collections))
+print(len(rich_collection))
 unique_enrichments = []
 
 while len(rich_collection) > 0:
@@ -123,7 +123,7 @@ All three remaining enrichment chains are similar but for two parameters:
     /enrich-type, (1x)
 /filter_fields?keys=sourceResource,
 /required-values-from-collection-registry?field=rights&mode=fill,
-/required-values-from-collection-registry?field=type&mode=(fill (2x)|overwrite (1x)),
+/required-values-from-collection-registry?field=type&mode=(fill (218x)|overwrite (3x)),
 /required-values-from-collection-registry?field=title&mode=fill,
 /set-ucldc-dataprovider,
 /dedupe-sourceresource,
@@ -253,31 +253,21 @@ Since this first ec item appears in 91 unique enrichment chains across 1,163 col
 
 ### '/select-id?prop=id,/dpla_mapper?mapper_type=contentdm_oai_dc,`
 
-18 unique enrichments
-23 EC items in common 
-3 common EC items have 2 different parameters
-5 different locations within the EC chain in which unique items are added
-
-SHRED = 
-```
-/shred\?prop=sourceResource%2Fsubject%2Fname,
-/shred\?prop=sourceResource%2Fcreator,
-/shred\?prop=sourceResource%2Ftype,
-/filter_fields\?keys=sourceResource,
-```
+284 collections
+18 unique ECs
+Counts in EC are by collection
 
 ```
 /select-id?prop=id,
 /dpla_mapper?mapper_type=contentdm_oai_dc,
-    (2 ECs add /drop-long-values?field=description&max_length=150 here)
-    (5 different ECs add /strip_html alone with 1 of the same ECs that added /drop-long-values)
+    /drop-long-values?field=description&max_length=150 (21x)
+    /strip_html (82x)
 /cleanup_value,
 /move_date_values?prop=sourceResource%2Fsubject,
 /move_date_values?prop=sourceResource%2Fspatial,
-    (only 17 ECs have /shred?prop=sourceResource%2Fspatial&delim=--)
-    (2 of which are followed by either 
-        /shred?prop=sourceResource%2Fdescription&delim=%3Cbr%3E, OR 
-        /drop-long-values?field=description&max_length=150,)
+    /shred?prop=sourceResource%2Fspatial&delim=-- (283x)
+        /shred?prop=sourceResource%2Fdescription&delim=%3Cbr%3E (2x)
+        /drop-long-values?field=description&max_length=150, (5x)
 /enrich-subject,
 /enrich_earliest_date,
 /enrich_date,
@@ -291,13 +281,16 @@ SHRED =
 /copy_prop?prop=provider%2Fname&to_prop=dataProvider(&no_overwrite=True (15x) | &skip_if_exists=True (2x)),
 /set_prop\?prop=sourceResource%2FstateLocatedIn&value=California,
 /enrich_location\?prop=sourceResource%2FstateLocatedIn,
-    17 ECs add SHRED here while 1 EC adds /filter_fields?keys=sourceResource,
-/required-values-from-collection-registry\?field=rights&mode=(fill (16x) | overwrite (2x))
-/required-values-from-collection-registry?field=type&mode=(fill (14x) | overwrite (4x))
-    9 ECs add: /required-values-from-collection-registry\?field=title&mode=fill,
-/set-ucldc-dataprovider, (18x)
-    3 ECs add: /drop-long-values?field=description&max_length=250,
-/dedupe-sourceresource, (18x)
+    /shred\?prop=sourceResource%2Fsubject%2Fname, (279x)
+    /shred\?prop=sourceResource%2Fcreator, (279x)
+    /shred\?prop=sourceResource%2Ftype, (279x)
+/filter_fields\?keys=sourceResource,
+/required-values-from-collection-registry\?field=rights&mode=(fill (272x) | overwrite (12x))
+/required-values-from-collection-registry?field=type&mode=(fill (267x) | overwrite (17x))
+    /required-values-from-collection-registry\?field=title&mode=fill, (121x)
+/set-ucldc-dataprovider, 
+    /drop-long-values?field=description&max_length=250, (4x)
+/dedupe-sourceresource, 
 /validate_mapv3 (18x)
 ```
 
