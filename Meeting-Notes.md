@@ -1,3 +1,9 @@
+## 7/20/20 - meeting with Barbara and Brian
+
+Timeline:
+- OAI feed from Pachamama stack sometime between January and July 2021
+- Presentation on stack selection September 2nd PAD Tech strategy meeting
+
 ## 12/3/19
 
 - Update on Supplejack, Combine, Ingest3 investigation
