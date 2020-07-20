@@ -3,6 +3,8 @@
 Timeline:
 - OAI feed from Pachamama stack sometime between January and July 2021
 - Presentation on stack selection September 2nd PAD Tech strategy meeting
+  * End-to-end harvest for collection 466 (or other small-medium Nuxeo collection with text and image files)
+  * Some sort of UI for the elasticsearch? 
 
 ## 12/3/19
 
