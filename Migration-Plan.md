@@ -47,7 +47,7 @@ then swap the CName for cali-prd-es and cali-prd and:
 * retire cali-prd
 * retire cali-test
 
-** Build a Solr -> ES converter + modify the Calisphere UI to use ES
+## Build a Solr -> ES converter + modify the Calisphere UI to use ES
 The ES index will contain collections harvested through v1 and through Pachamama. The Solr index would *only* contain collections harvested through v1. This setup would involve running the following components during the migration:
 
 * v1 harvest platform (including rq, workers etc)
