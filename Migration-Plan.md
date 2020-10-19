@@ -18,10 +18,8 @@
 
 # Migration Options
 
-## Option 1: Prioritizing moving future harvester developments to Pachamama
-If we want to minimize our time working on v1, we need to flush out the proof of concept (image harvest and deep harvest, plus adding workflow tools for Adrian & Gabriela) in order to focus on building new fetcher types and mapper types in Pachamama. These new collections will land in Pachamama's ElasticSearch index, but Calisphere currently uses Solr. So we will also need to either:
-
-1) add a Pachamama -> Solr connector, so Pachamama would output to both existing Solr stage AND ElasticSearch. The existing Solr index will contain collections harvested through v1 and through Pachamama. The ElasticSearch index would *only* contain collections harvested through Pachamama. This setup would involve running the following components during the migration:
+## Add a Pachamama -> Solr connector
+Pachamama would output to both the existing Solr stage AND ElasticSearch. The existing Solr index will contain collections harvested through v1 and through Pachamama. The ElasticSearch index would *only* contain collections harvested through Pachamama. This setup would involve running the following components during the migration:
 
 * v1 harvest platform (including rq, workers etc)
 * pachamama platform
