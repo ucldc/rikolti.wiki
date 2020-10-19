@@ -1,4 +1,4 @@
-# Code Migration of fetchers, mappers, and enrichments
+# Code Migration
 * Fetcher migration
 * Mapper migration
 * Enrichment migration
