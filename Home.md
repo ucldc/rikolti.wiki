@@ -1,4 +1,4 @@
-Welcome to the pachamama wiki!
+Welcome to the Rikolti wiki!
 
 [Meeting Notes](../wiki/Meeting-Notes)
 
