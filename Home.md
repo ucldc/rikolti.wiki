@@ -28,13 +28,16 @@ Rikolti development is organized around quarterly milestones. In a nutshell, the
 **Fall 2020** (release date: December 22, 2020)
 * Determine a high-level approach and overall task list. This will include a plan for migration of a limited amount of code and data.
 
-**Winter 2021** (target release date: March 31, 2021)
+**Winter 2021** (release date: March 31, 2021)
 * Scale up proof-of-concept to work with 3 top kinds of enrichment chain types. Look into workflow management systems and operator interface (Airflow, Steps). 
 
-**Spring 2021** (target release date: June 30, 2021)
-* Have a new end-to-end (through to Calisphere frontend) demo that we can get feedback from Shared DAMS (Nuxeo) campuses on their content, specifically re “full-text”.
+**Spring 2021** (release date: June 30, 2021)
+* Have a new end-to-end demo that we can get feedback from Shared DAMS (Nuxeo) campuses on their content, specifically re “full-text”.
 
-Track the [project boards](https://github.com/ucldc/rikolti/projects/) for the latest updates.
+**Summer 2021** (target release date: October 30, 2021)
+*Have a new end-to-end demo (through to Calisphere frontend) demo to develop further Rikolti components, specifically aroudn Nuxeo image harvesting and complex objects.
+
+Stay tuned for additional updates on Rikolti development and target sprint goals. Track the [project boards](https://github.com/ucldc/rikolti/projects/) for the latest updates.
 ## What is “rikolti”?
 Rikolti [_riˈkolti_] is the Esperanto word meaning “to harvest.”
 
