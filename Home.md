@@ -34,8 +34,8 @@ Rikolti development is organized around quarterly milestones. In a nutshell, the
 **Spring 2021** (release date: June 30, 2021)
 * Have a new end-to-end demo that we can get feedback from Shared DAMS (Nuxeo) campuses on their content, specifically re “full-text”.
 
-**Summer 2021** (target release date: October 30, 2021)
-* Have a new end-to-end demo (through to Calisphere frontend) demo to develop further Rikolti components, specifically aroudn Nuxeo image harvesting and complex objects.
+**Summer 2021** (release date: October 30, 2021)
+* Have a new end-to-end demo (through to Calisphere frontend) demo to develop further Rikolti components, specifically around Nuxeo image harvesting and complex objects.
 
 Stay tuned for additional updates on Rikolti development and target sprint goals. Track the [project boards](https://github.com/ucldc/rikolti/projects/) for the latest updates.
 ## What is “rikolti”?
