@@ -37,6 +37,9 @@ Rikolti development is organized around quarterly milestones. In a nutshell, the
 **Summer 2021** (release date: October 30, 2021)
 * Have a new end-to-end demo (through to Calisphere frontend) demo to develop further Rikolti components, specifically around Nuxeo image harvesting and complex objects.
 
+**Year End 2021** (target release date: December 22, 2021)
+* Build the full pipeline for complex objects through to the frontend, including the complex object media mapper, complex object content file fetcher, and thumbnail fetcher; and create a timetable to implement all fetcher/mapper components.
+
 Stay tuned for additional updates on Rikolti development and target sprint goals. Track the [project boards](https://github.com/ucldc/rikolti/projects/) for the latest updates.
 ## What is “rikolti”?
 Rikolti [_riˈkolti_] is the Esperanto word meaning “to harvest.”
