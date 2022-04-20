@@ -85,9 +85,28 @@ Builds a json serialization of the current internal state of the fetcher to be p
 8. Write `increment` method. 
 9. Figure out what sort of ID generator collections using this fetcher use, add to the `get_records` method so that `calisphere-id` is assigned to objects right away. 
 
+## 3. Existing Harvest Endpoint & Extra Data
+
+ssh to registry and from the `avram` folder run `python manage.py shell`
+
+```python
+from library_collection.models import Collection
+
+nuxeo_collections = Collection.objects.filter(harvest_type__exact='NUX')
+harvest_data = [{
+        'harvest_endpoint': nc.harvest_endpoint, 
+        'harvest_extra_data': nc.harvest_extra_data
+    } for nc in nuxeo_collections]
+harvest_data
+```
+
+## 5. New `harvest_data` data model
+
+Typically includes at least the existing `harvest_endpoint` and `harvest_extra_data`. Rename `harvest_extra_data` so that it makes sense for the given harvest type. Sometimes we've shoe-horned several pieces of "extra data" into the `harvest_extra_data` field with some delimiter character. Split this out into multiple keys in the `harvest_data` model. 
+
 ## ID Generation
 
-Let's say we're migrating Fetcher Y. First we'll find all the collections that use Fetcher Y by going to registry.cdlib.org and limiting on "Harvest Type" (another name for Fetcher Type; ie: https://registry.cdlib.org/?harvest_type=NUX). The mapping of Harvest Type to Fetcher Type is listed here: https://github.com/ucldc/harvester/blob/master/harvester/fetcher/controller.py#L38. We then want to see how the Calisphere ID is created for all the collections we just selected. The Calisphere ID is created as, typically, the first item in the existing enrichment chain list. 
+Find all the collections that use the Nuxeo Fetcher by going to registry.cdlib.org and limiting on "Harvest Type" (another name for Fetcher Type; ie: https://registry.cdlib.org/?harvest_type=NUX). The mapping of Harvest Type to Fetcher Type is listed here: https://github.com/ucldc/harvester/blob/master/harvester/fetcher/controller.py#L38. We then want to see how the Calisphere ID is created for all the collections we just selected. The Calisphere ID is created as, typically, the first item in the existing enrichment chain list. 
 
 It is best to do this programmatically by getting onto the registry machine and starting the django shell with `python manage.py shell` and then the following:
 
@@ -103,6 +122,4 @@ unique_id_creators = Counter(id_creation)
 print(unique_id_creators)
 ```
 
-Ideally, there is only one unique id creator for a given fetcher type, but there may be multiple different ones. If there is not, we will need to make a decision about this. 
-
-
+Ideally, there is only one unique id creator for a given fetcher type, but there may be multiple different ones. If there are multiple unique id creators for a given fetcher type, we may need to split this out into multiple fetchers, add a flag to the `harvest_data`, or come up with another solution for coupling id generation and fetching in this way. 
