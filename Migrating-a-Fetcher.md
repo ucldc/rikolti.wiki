@@ -104,7 +104,7 @@ harvest_data
 
 Typically includes at least the existing `harvest_endpoint` and `harvest_extra_data`. Rename `harvest_extra_data` so that it makes sense for the given harvest type. Sometimes we've shoe-horned several pieces of "extra data" into the `harvest_extra_data` field with some delimiter character. Split this out into multiple keys in the `harvest_data` model. 
 
-## ID Generation
+## 9. ID Generation
 
 Find all the collections that use the Nuxeo Fetcher by going to registry.cdlib.org and limiting on "Harvest Type" (another name for Fetcher Type; ie: https://registry.cdlib.org/?harvest_type=NUX). The mapping of Harvest Type to Fetcher Type is listed here: https://github.com/ucldc/harvester/blob/master/harvester/fetcher/controller.py#L38. We then want to see how the Calisphere ID is created for all the collections we just selected. The Calisphere ID is created as, typically, the first item in the existing enrichment chain list. 
 
