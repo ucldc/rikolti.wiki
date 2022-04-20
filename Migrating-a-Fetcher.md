@@ -123,3 +123,7 @@ print(unique_id_creators)
 ```
 
 Ideally, there is only one unique id creator for a given fetcher type, but there may be multiple different ones. If there are multiple unique id creators for a given fetcher type, we may need to split this out into multiple fetchers, add a flag to the `harvest_data`, or come up with another solution for coupling id generation and fetching in this way. 
+
+# Deploying the Fetcher
+
+# Testing the Fetcher
