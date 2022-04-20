@@ -61,13 +61,13 @@ will start a new fetch task at the beginning of the McDaniel collection, while a
 
 will start fetching the documents in the Nuxeo folder Box 13 of the McDaniel collection. You can imagine an OAI `harvest_data` that included, for example, a resumption token. 
 
-#### `build_fetch_request(self)`
+### `build_fetch_request(self)`
 Builds a dictionary of parameters for the call to that institution's API using `requests.get()`. This method should minimally return `{'url': <str>}` but may also include `{'headers': {}, 'params': {}}` or any other options accepted by [requests.get()](https://docs.python-requests.org/en/latest/api/#requests.get). This method takes no arguments - the fetcher's own internal state as set by `__init__` should know enough to produce this fetch request's parameters. 
 
-#### `get_records(self, http_resp)`
+### `get_records(self, http_resp)`
 Parses an `http_resp` from the institution's API into a list of records. This method should return a list of dictionaries which can easily be serialized by `json.dumps` into json line format. Takes as an argument a [requests.Response](https://docs.python-requests.org/en/latest/api/#requests.Response) object.
 
-#### `increment(self, http_resp)`
+### `increment(self, http_resp)`
 Increments the internal state of the fetcher for fetching the next page. This method has no return value, but instead updates class member variables. Takes as an argument the [requests.Response](https://docs.python-requests.org/en/latest/api/#requests.Response) object from the institutional API call, which often includes either a resumptionToken or page information relevant for producing the next request. This is comparable to the `__next__()` python function. 
 
 ### `json(self)`
