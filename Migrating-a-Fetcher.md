@@ -96,7 +96,7 @@ from library_collection.models import Collection
 
 nuxeo_collections = Collection.objects.filter(harvest_type__exact='NUX')
 harvest_data = [{
-        'harvest_endpoint': nc.harvest_endpoint, 
+        'harvest_endpoint': nc.url_harvest, 
         'harvest_extra_data': nc.harvest_extra_data
     } for nc in nuxeo_collections]
 harvest_data
@@ -104,7 +104,7 @@ harvest_data
 
 ## 5. New `harvest_data` data model
 
-Typically includes at least the existing `harvest_endpoint` and `harvest_extra_data`. Rename `harvest_extra_data` so that it makes sense for the given harvest type. Sometimes we've shoe-horned several pieces of "extra data" into the `harvest_extra_data` field with some delimiter character. Split this out into multiple keys in the `harvest_data` model. 
+Typically includes at least the existing `url_harvest` and `harvest_extra_data`. Rename `harvest_extra_data` so that it makes sense for the given harvest type. Sometimes we've shoe-horned several pieces of "extra data" into the `harvest_extra_data` field with some delimiter character. Split this out into multiple keys in the `harvest_data` model. 
 
 ## 9. ID Generation
 
