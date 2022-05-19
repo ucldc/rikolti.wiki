@@ -89,6 +89,8 @@ Builds a json serialization of the current internal state of the fetcher to be p
 
 ssh to registry and from the `avram` folder run `python manage.py shell`
 
+harvest_type values: https://github.com/ucldc/avram/blob/master/library_collection/models.py#L114
+
 ```python
 from library_collection.models import Collection
 
