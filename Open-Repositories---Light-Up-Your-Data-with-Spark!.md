@@ -11,11 +11,11 @@ Today, I would like to spend some time analyzing this term “big data” using 
 **Big Data Definition:**
 
 So what exactly is big data? Is big data as large as an elephant? Maybe it’s lots of elephants. Maybe it’s the number of data points required to get a realistic 3d rendering of an elephant. You might have big data if…
--       Your data doesn’t fit on your laptop.
--       You can’t load all your data into excel.
--       Your data grows much faster than you can read and make sense of it.
--       Your data defies naïve approaches in understanding, analyzing, and using your data.
--       The classic big data definition often returns to the three Vs: your data can be described as having Volume, Velocity, and Variety
+* Your data doesn’t fit on your laptop.
+* You can’t load all your data into excel.
+* Your data grows much faster than you can read and make sense of it.
+* Your data defies naïve approaches in understanding, analyzing, and using your data.
+* The classic big data definition often returns to the three Vs: your data can be described as having Volume, Velocity, and Variety
  
 **Calisphere & Rikolti:**
 
@@ -26,9 +26,9 @@ This is Calisphere. Calisphere is a discovery layer for over 2 million records f
 This slide is a little blank because Rikolti is still *very* much in active development – we’re currently scaling up our prototype architecture. Rikolti is Calisphere’s new aggregation layer – it’s designed, first and foremost, to be modular and fast in handling increasingly large and diverse data sets.
  
 Rikolti, generally speaking, has to do 3 things with Calisphere’s big data:
-1.     Fetch data from our partner institutions
-2.     Map data to our standard metadata schema, normalizing it and enhancing it as we go
-3.     Index data to make it easily searchable
+1. Fetch data from our partner institutions
+2. Map data to our standard metadata schema, normalizing it and enhancing it as we go
+3. Index data to make it easily searchable
  
 I’m glossing over a few of the details but this is the general idea. I’m going to describe how Calisphere’s data is big data, some challenges we’ve encountered in working with that data, and some of the tools we’ve used to tackle those challenges.
  
