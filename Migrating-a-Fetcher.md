@@ -84,6 +84,12 @@ Builds a json serialization of the current internal state of the fetcher to be p
 7. Determine that the response looks good and is worth saving. Implement in `check_page` method. 
 8. Write `increment` method.  
 
+## 1. Find the Fetcher in the Existing Harvester Codebase
+
+Collections are initially fetched from the collection registry by selecting "Queue Harvest to CouchDB Stage" in the action drop-down in the Django Admin interface for a given collection. Selecting this action runs the [queue_harvest.sh](https://github.com/ucldc/harvester/blob/master/queue_harvest.sh) shell script on the registry machine, which sets some environment variables, and then runs the [queue_harvest.py](https://github.com/ucldc/harvester/blob/master/scripts/queue_harvest.py) python script within a virtual environment. The [queue_harvest.py](https://github.com/ucldc/harvester/blob/master/scripts/queue_harvest.py) python script then adds the `harvester.run_ingest.main` function to a Redis queue, passing it a user email (the user who selected the action), and a collection id (the collection to be fetched). [run_ingest.py](https://github.com/ucldc/harvester/blob/master/harvester/run_ingest.py) does several different things, but on [L133](https://github.com/ucldc/harvester/blob/master/harvester/run_ingest.py#L113) it calls [fetcher.main()](https://github.com/ucldc/harvester/blob/master/harvester/fetcher/__init__.py#L26), which is actually implemented in [controller.py](https://github.com/ucldc/harvester/blob/master/harvester/fetcher/controller.py#L312). This function [initializes a HarvestController](https://github.com/ucldc/harvester/blob/b42846bf9d869e6f75dbb0b9f9e0e30273d3d35c/harvester/fetcher/controller.py#L372), which looks up the harvest type in the Collection Registry, maps the registry harvest type value to a Fetcher class and [initializes the Fetcher](https://github.com/ucldc/harvester/blob/b42846bf9d869e6f75dbb0b9f9e0e30273d3d35c/harvester/fetcher/controller.py#L97-L100). Back in fetcher.main(), we then call HarvestController.harvest(), which [iterates over fetched results](https://github.com/ucldc/harvester/blob/b42846bf9d869e6f75dbb0b9f9e0e30273d3d35c/harvester/fetcher/controller.py#L253-L270). 
+
+Given that the existing source code uses an actual python generator, much of the code we are interested in migrating lives in the existing fetcher's `__init__()` and `next()` methods. 
+
 ## 3. Existing Harvest Endpoint & Extra Data
 
 ssh to registry and from the `avram` folder run `python manage.py shell`
