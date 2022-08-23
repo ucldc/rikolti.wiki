@@ -89,17 +89,39 @@ Builds a json serialization of the current internal state of the fetcher to be p
 ### A brief pseudo-stack-trace tour of the existing code: 
 
 1. Collections are currently fetched by a user (typically Gabriela or Adrian) selecting "Queue Harvest to CouchDB Stage" in the action drop-down in the Django Admin interface of the Collection Registry for a given collection. 
-2. Selecting this action runs the [queue_harvest.sh](https://github.com/ucldc/harvester/blob/master/queue_harvest.sh) shell script on the registry machine, which sets some environment variables, sources a virtual environment and then runs the [queue_harvest.py](https://github.com/ucldc/harvester/blob/master/scripts/queue_harvest.py) python script within a virtual environment. 
-2.1 The [queue_harvest.py](https://github.com/ucldc/harvester/blob/master/scripts/queue_harvest.py) python script then adds the `harvester.run_ingest.main` function to a Redis queue, passing it a user email (the user who selected the action), and a collection id (the collection to be fetched). 
-3. A worker machine picks up the [run_ingest.py](https://github.com/ucldc/harvester/blob/master/harvester/run_ingest.py) job, which does several different things, but on [L133](https://github.com/ucldc/harvester/blob/master/harvester/run_ingest.py#L113) it calls 
-3.1 [fetcher.main()](https://github.com/ucldc/harvester/blob/master/harvester/fetcher/__init__.py#L26), which is actually implemented in [controller.py](https://github.com/ucldc/harvester/blob/master/harvester/fetcher/controller.py#L312). 
-3.1.1 This function [initializes a HarvestController](https://github.com/ucldc/harvester/blob/b42846bf9d869e6f75dbb0b9f9e0e30273d3d35c/harvester/fetcher/controller.py#L372), which looks up the harvest type in the Collection Registry, maps the registry harvest type value to a Fetcher class and [initializes the Fetcher](https://github.com/ucldc/harvester/blob/b42846bf9d869e6f75dbb0b9f9e0e30273d3d35c/harvester/fetcher/controller.py#L97-L100). 
-3.1.1.1 Fetcher initialization seems to set up data we'll need for fetching from the institutional API but does not seem to make that first fetch request but also seems to lack some standardization [Fetcher.__init__()](https://github.com/ucldc/harvester/blob/b42846bf9d869e6f75dbb0b9f9e0e30273d3d35c/harvester/fetcher/fetcher.py#L9), [NuxeoFetcher.__init__()](https://github.com/ucldc/harvester/blob/b42846bf9d869e6f75dbb0b9f9e0e30273d3d35c/harvester/fetcher/nuxeo_fetcher.py#L19), [OAIFetcher.__init__()](https://github.com/ucldc/harvester/blob/b42846bf9d869e6f75dbb0b9f9e0e30273d3d35c/harvester/fetcher/oai_fetcher.py#L72)
-3.1.2 Back in fetcher.main(), we then call HarvestController.harvest()
-3.1.2.1 This [iterates over fetched results](https://github.com/ucldc/harvester/blob/b42846bf9d869e6f75dbb0b9f9e0e30273d3d35c/harvester/fetcher/controller.py#L253-L270). 
-3.1.2.1.1 Using the fetcher's [next() method](https://github.com/ucldc/harvester/blob/b42846bf9d869e6f75dbb0b9f9e0e30273d3d35c/harvester/fetcher/oac_fetcher.py#L166) (OAC Fetcher used here as an example)
+2. Selecting this action runs the [`queue_harvest.sh`](https://github.com/ucldc/harvester/blob/master/queue_harvest.sh) shell script on the registry machine, which sets some environment variables, sources a virtual environment and then runs the [`queue_harvest.py`](https://github.com/ucldc/harvester/blob/master/scripts/queue_harvest.py) python script within a virtual environment. 
+    1. The [`queue_harvest.py`](https://github.com/ucldc/harvester/blob/master/scripts/queue_harvest.py) python script then adds the `harvester.run_ingest.main` function to a Redis queue, passing it a user email (the user who selected the action), and a collection id (the collection to be fetched). 
+3. A worker machine picks up the [`run_ingest.py`](https://github.com/ucldc/harvester/blob/master/harvester/run_ingest.py) job, which does several different things, but on [L133](https://github.com/ucldc/harvester/blob/master/harvester/run_ingest.py#L113) it calls `fetcher.main()`.
+    1. [`fetcher.main()`](https://github.com/ucldc/harvester/blob/master/harvester/fetcher/__init__.py#L26) is actually implemented in [`controller.main()`](https://github.com/ucldc/harvester/blob/master/harvester/fetcher/controller.py#L312) 
+    2. `controller.main()` [initializes a `HarvestController`](https://github.com/ucldc/harvester/blob/b42846bf9d869e6f75dbb0b9f9e0e30273d3d35c/harvester/fetcher/controller.py#L372) This initialization process:
+        1. Looks up the harvest type in the Collection Registry
+        2. Maps the registry harvest type value to a Fetcher class 
+        3. [Initializes a Fetcher object](https://github.com/ucldc/harvester/blob/b42846bf9d869e6f75dbb0b9f9e0e30273d3d35c/harvester/fetcher/controller.py#L97-L100). The Fetcher initialization process:
+            1. Seems to set up data we'll need for fetching from the institutional API but does not seem to make that first fetch request; but also seems to lack some standardization. Some examples:
+                - [`Fetcher.__init__()`](https://github.com/ucldc/harvester/blob/b42846bf9d869e6f75dbb0b9f9e0e30273d3d35c/harvester/fetcher/fetcher.py#L9)
+                - [`NuxeoFetcher.__init__()`](https://github.com/ucldc/harvester/blob/b42846bf9d869e6f75dbb0b9f9e0e30273d3d35c/harvester/fetcher/nuxeo_fetcher.py#L19)
+                - [`OAIFetcher.__init__()`](https://github.com/ucldc/harvester/blob/b42846bf9d869e6f75dbb0b9f9e0e30273d3d35c/harvester/fetcher/oai_fetcher.py#L72)
+    3. Back in `controller.main()`, we then call `HarvestController.harvest()`
+        1. The `HarvestController.harvest()` method [iterates over fetched results](https://github.com/ucldc/harvester/blob/b42846bf9d869e6f75dbb0b9f9e0e30273d3d35c/harvester/fetcher/controller.py#L253-L270). 
+            1. By using the fetcher's [`next()` method](https://github.com/ucldc/harvester/blob/b42846bf9d869e6f75dbb0b9f9e0e30273d3d35c/harvester/fetcher/oac_fetcher.py#L166) (OAC Fetcher used here as an example)
 
-Given that the existing source code uses an actual python generator, much of the code we are interested in migrating lives in the existing fetcher's `__init__()` and `next()` methods. 
+**Key Takeaway: Given that the existing source code uses actual generator classes, much of the code we are interested in migrating lives in the existing fetcher's `__init__()` and `next()` methods.**
+
+## 2. Extract fetcher-level mapping
+
+As stated above, the Fetcher initialization process _seems_ to set up data we'll need for fetching from the institutional API but does not seem to make that first fetch request; but also seems to lack some standardization. Some examples:
+     - [`Fetcher.__init__()`](https://github.com/ucldc/harvester/blob/b42846bf9d869e6f75dbb0b9f9e0e30273d3d35c/harvester/fetcher/fetcher.py#L9)
+     - [`NuxeoFetcher.__init__()`](https://github.com/ucldc/harvester/blob/b42846bf9d869e6f75dbb0b9f9e0e30273d3d35c/harvester/fetcher/nuxeo_fetcher.py#L19)
+      - [`OAIFetcher.__init__()`](https://github.com/ucldc/harvester/blob/b42846bf9d869e6f75dbb0b9f9e0e30273d3d35c/harvester/fetcher/oai_fetcher.py#L72)
+
+A Fetcher's `next()` method frequently calls methods defined in Fetcher subclasses to do some preliminary parsing and mapping work before returning the next set of records to the HarvestController. Again, there seems to be a lack of standardization on what counts as 'preliminary' parsing and mapping, vs. what rightly belongs in a mapper. Some examples:
+    - [`NuxeoFetcher.next()`](https://github.com/ucldc/harvester/blob/b42846bf9d869e6f75dbb0b9f9e0e30273d3d35c/harvester/fetcher/nuxeo_fetcher.py#L204) sets isShownBy
+    - [`OAIFetcher.next()`](https://github.com/ucldc/harvester/blob/b42846bf9d869e6f75dbb0b9f9e0e30273d3d35c/harvester/fetcher/oai_fetcher.py#L118) uses Sickle to parse the OAI XML feed
+    - ['OACFetcher.next()`](https://github.com/ucldc/harvester/blob/b42846bf9d869e6f75dbb0b9f9e0e30273d3d35c/harvester/fetcher/oac_fetcher.py#L166) does all kinds of XML parsing in `_docHits_to_objset`
+
+The new fetcher will not perform any of this parsing or preliminary mapping work. The objective of the new fetcher is simply and explicitly to make a request to an external API and, given a valid response, stash the response body in s3. However, much of this parsing and mapping logic will be critical to migrate into the Rikolti mappers, so it's important to not just extract this logic, but also track what has been extracted for later use in migrating the corresponding mapper functions. 
+
+- TODO: should we store response metadata alongside the response body? 
 
 ## 3. Existing Harvest Endpoint & Extra Data
 
