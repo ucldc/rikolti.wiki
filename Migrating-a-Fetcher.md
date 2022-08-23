@@ -1,6 +1,6 @@
 # Fetcher, Generically
 
-The fetcher is a stateless iterator inspired by python generators. (PyCon 2013 talk by Ned Batchelder on generators: https://www.youtube.com/watch?v=EnSu9hHGq5o) All the fetcher must do is hit an institution's API, parse the results as json, stash them in s3, and increment to get the next page of results. Because of this very simple job, we've chosen to deploy the fetcher as an AWS Lambda function for a serverless solution with very low start-up cost (as compared to creating a Fargate container). 
+The fetcher is a stateless iterator inspired by python generators. (PyCon 2013 talk by Ned Batchelder on generators: https://www.youtube.com/watch?v=EnSu9hHGq5o) All the fetcher must do is hit an institution's API, check that we've gotten a meaningful response, stash the response in s3, and increment to get the next page of results. Because of this very simple job, we've chosen to deploy the fetcher as an AWS Lambda function for a serverless solution with very low start-up cost (as compared to creating a Fargate container). 
 
 ## AWS Lambda
 AWS Lambda functions require an entry point that takes a payload and a context. The entry point to our AWS Lambda function is [lambda_handler(payload, context)](https://github.com/ucldc/rikolti/blob/main/metadata-fetcher/lambda_function.py#L36). This entry point takes a json payload that generically looks like:
@@ -31,7 +31,7 @@ The `Fetcher` abstract class defines `fetch_page(self)`, which generally enforce
 4. Stashing records on s3
 5. Incrementing the Fetcher's internal state. 
 
-To this end, the Fetcher abstract class generically handles any errors raised by `requests.get()`, as well as the stashing of files on s3. The following method signatures: `build_fetch_request(self)`, `get_records(self, http_resp)`, `increment(self, http_resp)`, and `json(self)` are left to be implemented by Fetcher subclasses. 
+To this end, the Fetcher abstract class generically handles any errors raised by `requests.get()`, as well as the stashing of files on s3. The following method signatures: `build_fetch_request(self)`, `check_page(self, http_resp)`, `increment(self, http_resp)`, and `json(self)` are left to be implemented by Fetcher subclasses. 
 
 > Note: The `Fetcher` is designed to use a `DEBUG` flag to run locally and stash metadata on the local filesystem. If `DEBUG` is False, the metadata fetcher will stash metadata on s3 and will run in AWS. The Fetcher abstract class also generically handles this difference with `fetch_to_local` and `fetch_to_s3`. 
 
@@ -64,8 +64,8 @@ will start fetching the documents in the Nuxeo folder Box 13 of the McDaniel col
 ### `build_fetch_request(self)`
 Builds a dictionary of parameters for the call to that institution's API using `requests.get()`. This method should minimally return `{'url': <str>}` but may also include `{'headers': {}, 'params': {}}` or any other options accepted by [requests.get()](https://docs.python-requests.org/en/latest/api/#requests.get). This method takes no arguments - the fetcher's own internal state as set by `__init__` should know enough to produce this fetch request's parameters. 
 
-### `get_records(self, http_resp)`
-Parses an `http_resp` from the institution's API into a list of records. This method should return a list of dictionaries which can easily be serialized by `json.dumps` into json line format. Takes as an argument a [requests.Response](https://docs.python-requests.org/en/latest/api/#requests.Response) object.
+### `check_page(self, http_resp)`
+Checks that the `http_resp` from the institution's API contains metadata records. This method should return a boolean indicating if the page contains records and should be saved. Takes as an argument a [requests.Response](https://docs.python-requests.org/en/latest/api/#requests.Response) object.
 
 ### `increment(self, http_resp)`
 Increments the internal state of the fetcher for fetching the next page. This method has no return value, but instead updates class member variables. Takes as an argument the [requests.Response](https://docs.python-requests.org/en/latest/api/#requests.Response) object from the institutional API call, which often includes either a resumptionToken or page information relevant for producing the next request. This is comparable to the `__next__()` python function. 
@@ -81,9 +81,8 @@ Builds a json serialization of the current internal state of the fetcher to be p
 4. Determine how pagination works for this fetcher from looking at the old fetcher and curling harvest endpoint/harvest extra data.
 5. Determine a data model for the `harvest_data` dictionary for this source type.
 6. Write `build_fetch_request` method.
-7. Determine what the response looks like and how to isolate out each record as a dictionary. Implement in `get_records` method. 
-8. Write `increment` method. 
-9. Figure out what sort of ID generator collections using this fetcher use, add to the `get_records` method so that `calisphere-id` is assigned to objects right away. 
+7. Determine that the response looks good and is worth saving. Implement in `check_page` method. 
+8. Write `increment` method.  
 
 ## 3. Existing Harvest Endpoint & Extra Data
 
