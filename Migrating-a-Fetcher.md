@@ -117,7 +117,7 @@ As stated above, the Fetcher initialization process _seems_ to set up data we'll
 A Fetcher's `next()` method frequently calls methods defined in Fetcher subclasses to do some preliminary parsing and mapping work before returning the next set of records to the HarvestController. Again, there seems to be a lack of standardization on what counts as 'preliminary' parsing and mapping, vs. what rightly belongs in a mapper. Some examples:
     - [`NuxeoFetcher.next()`](https://github.com/ucldc/harvester/blob/b42846bf9d869e6f75dbb0b9f9e0e30273d3d35c/harvester/fetcher/nuxeo_fetcher.py#L204) sets isShownBy
     - [`OAIFetcher.next()`](https://github.com/ucldc/harvester/blob/b42846bf9d869e6f75dbb0b9f9e0e30273d3d35c/harvester/fetcher/oai_fetcher.py#L118) uses Sickle to parse the OAI XML feed
-    - ['OACFetcher.next()`](https://github.com/ucldc/harvester/blob/b42846bf9d869e6f75dbb0b9f9e0e30273d3d35c/harvester/fetcher/oac_fetcher.py#L166) does all kinds of XML parsing in `_docHits_to_objset`
+    - [`OACFetcher.next()`](https://github.com/ucldc/harvester/blob/b42846bf9d869e6f75dbb0b9f9e0e30273d3d35c/harvester/fetcher/oac_fetcher.py#L166) does all kinds of XML parsing in `_docHits_to_objset`
 
 The new fetcher will not perform any of this parsing or preliminary mapping work. The objective of the new fetcher is simply and explicitly to make a request to an external API and, given a valid response, stash the response body in s3. However, much of this parsing and mapping logic will be critical to migrate into the Rikolti mappers, so it's important to not just extract this logic, but also track what has been extracted for later use in migrating the corresponding mapper functions. 
 
