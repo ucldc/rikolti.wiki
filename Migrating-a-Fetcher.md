@@ -1,6 +1,6 @@
 # Fetcher, Generically
 
-The fetcher is a stateless iterator inspired by python generators. (PyCon 2013 talk by Ned Batchelder on generators: https://www.youtube.com/watch?v=EnSu9hHGq5o) All the fetcher must do is hit an institution's API, check that we've gotten a meaningful response, stash the response in s3, and increment to get the next page of results. Because of this very simple job, we've chosen to deploy the fetcher as an AWS Lambda function for a serverless solution with very low start-up cost (as compared to creating a Fargate container). 
+The fetcher is a stateless iterator inspired by python generators and written in python. (PyCon 2013 talk by Ned Batchelder on generators: https://www.youtube.com/watch?v=EnSu9hHGq5o) All the fetcher must do is hit an institution's API, check that we've gotten a meaningful response, stash the response in s3, and increment to get the next page of results. Because of this very simple job, we've chosen to deploy the fetcher as an AWS Lambda function for a serverless solution with very low start-up cost (as compared to creating a Fargate container). 
 
 ## AWS Lambda
 AWS Lambda functions require an entry point that takes a payload and a context. The entry point to our AWS Lambda function is [lambda_handler(payload, context)](https://github.com/ucldc/rikolti/blob/main/metadata-fetcher/lambda_function.py#L36). This entry point takes a json payload that generically looks like:
