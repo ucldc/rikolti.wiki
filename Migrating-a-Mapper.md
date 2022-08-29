@@ -13,11 +13,30 @@ When a mapping goes awry, whether due to data errors or an error with the mappin
 ### Can be re-run quickly
 We understanding mapping a collection to be an iterative process and ongoing dialogue with the source institution. The mapper run time should not get in the way of productive dialogue. 
 
-## Mapper Systems Architecture
+## Mapper Infrastructure
 
 Our mappers run on AWS Lambda. This serverless solution allows us to run mappers on demand with no provisioning or maintenance overhead. Our AWS Lambda is currently configured to use Amazon Linux 2, Kernel 4.14, x86_64 architecture, Python 3.9, in the US West 2 region.
 
-Since we don't have to wait on a resumption token from an external API, mappers can be run in parallel, unlike the fetchers. The `lambda_shepherd` is an AWS Lambda function that gets a list of all pages of vernacular API responses (typically a response containing a set of 100 records or fewer) for a given collection and starts a `lambda_function` for each page. The `lambda_function` maps a single page of records. 
+Since we don't have to wait on a resumption token from an external API, mappers can be run in parallel, unlike the fetchers. The `lambda_shepherd` is an AWS Lambda function that gets a list of all pages of vernacular API responses (typically a response containing a set of 100 records or fewer) for a given collection and starts a `lambda_function` for each page. The `lambda_function` maps a single page of records.
+
+AWS Lambda functions require an entry point that takes a payload and a context. The entry point to the `lambda_shepherd` is `lambda_handler(payload, context)`. This entry point takes a json payload that generally looks like: 
+
+```
+{
+    "collection_id": 466,
+    "source_type": "nuxeo"
+}
+```
+
+The entry point to the `lambda_function` is `lambda_handler(payload, context)`. This entry point takes a json payload that generally looks like:
+
+```
+{
+    "collection_id": 466,
+    "source_type": "nuxeo",
+    "page_filename": "1"
+}
+```
 
 ## Mapper Software Architecture
 
@@ -35,7 +54,7 @@ The `lambda_function` enforces the following order of operations and takes as in
 
 ### VernacularReader and Parser subclasses
 
-The `VernacularReader` defines the methods: `get_local_api_response()`, `get_s3_api_response()`, and `local_path()`. The Vernacular Reader generally knows how to read vernacular metadata - either from the local filesystem (in case DEBUG is set) or from s3. 
+The `VernacularReader` defines the methods: `get_local_api_response()`, `get_s3_api_response()`, and `local_path()`. The Vernacular Reader generally knows how to read a vernacular api response - either from the local filesystem (in case DEBUG is set) or from s3. 
 
 `Parser` subclasses must, at a minimum, specify a `parse()` method. The `parse()` method should take a vernacular API response and understand how to parse it into individual metadata records. The `parse()` method should return a list of `Records`. 
 
@@ -45,9 +64,13 @@ The `Record` base class stores a single metadata record in `self.source_metadata
 
 `Record` subclasses must, at a minimum, specify a `to_UCLDC()` method. The `to_UCLDC()` method should understand how to map the source record to the UCLDC data model. The `to_UCLDC()` method should return a dictionary in the UCLDC data model. 
 
+### UCLDCWriter class
+
+The `UCLDCWriter` defines the methods: `write_local_mapped_metadata()`, `write_s3_mapped_metadata()`, and `local_path()`. The UCLDC Writer generally knows how to write a page of mapped metadata - either to the local filesystem (in the case DEBUG is set) or from s3. 
+
 # Writing a Mapper
 
-1. Find the preliminary parsing and mapping functions identified from the Migrating a Fetcher process. Migrate to mapper. 
+1. Find the preliminary parsing and mapping functions identified from the Migrating a Fetcher process. Identify which of this logic is doing parsing work and which is doing mapping work. Pull the parsing work into the Parser's `.parse()` method, and pull the mapping work into the Records's `.toUCLDC()` method. 
 
 2. Each mapper has its own ID selector function except for `ucd_json`, `ucsf_solr`, `preservica_api` and `usc_oai_dc` - collection using these mappers use 1 of 2 different ID selector functions. Figure out what the ID selector function is for this mapper by searching the collection registry for the mapper type, and looking at the preceding enrichment chain item(s). 
 
@@ -71,7 +94,7 @@ The `Record` base class stores a single metadata record in `self.source_metadata
 ['/select-id?prop=id', '/jsonfy-prop', '/dpla_mapper?mapper_type=ucsd_blacklight_dc'],
 ```
 
-Migrate to the mapper
+Migrate to the Record's `.toUCLDC()` method. 
 
 3. Find the existing mapper in the `dpla-ingestion` code base: https://github.com/calisphere-legacy-harvester/dpla-ingestion/tree/ucldc/lib/mappers
 4. Analyze the mapper to establish everything it does. 
