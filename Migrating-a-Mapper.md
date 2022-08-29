@@ -1,11 +1,49 @@
 # Mappers
 
-Mappers are responsible for converting object metadata from the source metadata model to the UCLDC metadata model. Conceptually, mappers take as input the vernacular metadata output from the [fetcher](https://github.com/ucldc/rikolti/wiki/Migrating-a-Fetcher) and produce a JSON record (that conforms to the UCLDC Metadata Model) for each object. 
+Mappers are responsible for converting object metadata from the source metadata model to the UCLDC metadata model. Mappers take as input the vernacular API response from the [fetcher](https://github.com/ucldc/rikolti/wiki/Migrating-a-Fetcher), parse individual records out of this response, map these records to the UCLDC metadata model, and write a JSON-line file storing these mapped records.
 
-Mapper Values:
-- Clear conceptual mapping
-- Transparent error communication
-- Can be re-run quickly
+## Mapper Principles:
+
+### Clear conceptual mapping
+We would love to make a domain specific language (DSL) at some point with a front-end interface for librarians to tweak their own mappings. In the meantime, the more clarity we can offer on a "data stack trace", the better we are able to understand why a particular piece of data ended up where, and the more quickly we are able to offer adjustments to the data mapping for contributors.
+
+### Transparent error communication
+When a mapping goes awry, whether due to data errors or an error with the mapping component, we should have a clear understanding of what went wrong. If there is a data error, the error message should point us at the problematic vernacular API response stashed in s3, tell us which record in that file was a problem, and what field caused the issue (both the source field and the target field). Furthermore, the mapper component should greedily map as many records as possible despite any issues - a data problem in one record should not cause the entire collection to wait. 
+
+### Can be re-run quickly
+We understanding mapping a collection to be an iterative process and ongoing dialogue with the source institution. The mapper run time should not get in the way of productive dialogue. 
+
+## Mapper Systems Architecture
+
+Our mappers run on AWS Lambda. This serverless solution allows us to run mappers on demand with no provisioning or maintenance overhead. Our AWS Lambda is currently configured to use Amazon Linux 2, Kernel 4.14, x86_64 architecture, Python 3.9, in the US West 2 region.
+
+Since we don't have to wait on a resumption token from an external API, mappers can be run in parallel, unlike the fetchers. The `lambda_shepherd` is an AWS Lambda function that gets a list of all pages of vernacular API responses (typically a response containing a set of 100 records or fewer) for a given collection and starts a `lambda_function` for each page. The `lambda_function` maps a single page of records. 
+
+## Mapper Software Architecture
+
+The Rikolti mapper is a conceptual grouping of objects that achieves the objective outlined above for a particular collection. The base mapper set is composed of three classes: a `VernacularReader` class, a `Record` class, and a `UCLDCWriter` class. 
+
+A given mapper subclass set is typically composed of just two classes: a `Parser` class, and a `Record` class. The `Parser` should inherit from the `VernacularReader` and specifies a `Record` class as a member variable. 
+
+The `lambda_function` enforces the following order of operations and takes as input the collection id, the data source type (currently stored in the registry's enrichment chain as `/dpla_ingestion?mapper_type=<source_type>`), and a page filename: 
+
+1. Select an appropriate source `parser` based on the `<source_type>`.
+2. Get the vernacular API response for the page file stored in the `vernacular_metadata/<collection_id>/<page_filename>` path.
+3. Parse the records out of the API response. 
+4. Run each record's `.toUCLDC()` method to map the records to the UCLDC data model.
+5. Write the records to a page at `mapped_metadata/<collection_id>/<page_filename>.
+
+### VernacularReader and Parser subclasses
+
+The `VernacularReader` defines the methods: `get_local_api_response()`, `get_s3_api_response()`, and `local_path()`. The Vernacular Reader generally knows how to read vernacular metadata - either from the local filesystem (in case DEBUG is set) or from s3. 
+
+`Parser` subclasses must, at a minimum, specify a `parse()` method. The `parse()` method should take a vernacular API response and understand how to parse it into individual metadata records. The `parse()` method should return a list of `Records`. 
+
+### Record class and subclasses
+
+The `Record` base class stores a single metadata record in `self.source_metadata` member variable and defines helper and utility methods - methods which might at a future date constitute the basis for a DSL. Currently, that set is quite small and limited to just `collate_subfield`, but the intention is for it to grow. 
+
+`Record` subclasses must, at a minimum, specify a `to_UCLDC()` method. The `to_UCLDC()` method should understand how to map the source record to the UCLDC data model. The `to_UCLDC()` method should return a dictionary in the UCLDC data model. 
 
 # Writing a Mapper
 
