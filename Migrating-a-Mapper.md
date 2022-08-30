@@ -1,6 +1,6 @@
 # Mappers
 
-Mappers are responsible for converting object metadata from the source metadata model to the UCLDC metadata model. Mappers take as input the vernacular API response from the [fetcher](https://github.com/ucldc/rikolti/wiki/Migrating-a-Fetcher), parse individual records out of this response, map these records to the UCLDC metadata model, and write a JSON-line file storing these mapped records.
+Mappers are responsible for converting object metadata from the source metadata model to the UCLDC metadata model. Mappers take as input the vernacular API response from the [fetcher](https://github.com/ucldc/rikolti/wiki/Migrating-a-Fetcher), parse individual records out of this response, map these records to the UCLDC metadata model, and write a JSON-line file storing these mapped records. 
 
 ## Mapper Principles:
 
@@ -13,13 +13,22 @@ When a mapping goes awry, whether due to data errors or an error with the mappin
 ### Can be re-run quickly
 We understand mapping a collection to be an iterative process and ongoing dialogue with the source institution. The mapper run time should not get in the way of productive dialogue. 
 
+### Systems Architecture & Software Architecture Mutability
+We understand this architecture to be drafted based off programmatic analysis of the existing Mapper classes and experience gathered from working with the existing system. No one person has experience touching every mapper in this system, so this architecture may not fully encompass all cases of what the existing mappers do, and may need to be reconfigured. We do believe our existing architecture accounts for most of what the existing mappers do, but I've listed a few 'growth areas' below that might get explored as we build out the mappers:
+
+### Systems Architecture
+In the systems infrastructure architecture, we currently use a pure AWS Lambda implementation. We may move towards a queue (like Amazon Simple Queuing Service) + Lambda, or even a queue + AWS Fargate. I believe this shift will be relatively straightforward. 
+
+### Software Architecture
+In designing the software architecture, I have tried to define objects in such a way to make it obvious where a particular 
+
 ## Mapper Infrastructure
 
 Our mappers run on AWS Lambda. This serverless solution allows us to run mappers on demand with no provisioning or maintenance overhead. Our AWS Lambda is currently configured to use Amazon Linux 2, Kernel 4.14, x86_64 architecture, Python 3.9, in the US West 2 region.
 
-Since we don't have to wait on a resumption token from an external API, mappers can be run in parallel, unlike the fetchers. The `lambda_shepherd` is an AWS Lambda function that gets a list of all pages of vernacular API responses (typically a response containing a set of 100 records or fewer) for a given collection and starts a `lambda_function` for each page. The `lambda_function` maps a single page of records.
+Unlike the fetchers, mappers can be run in parallel - we don't have to wait on a resumption token from an external API. The `lambda_shepherd` is an AWS Lambda function that gets a list of all pages of vernacular API responses (typically a response containing a set of 100 records or fewer) for a given collection and starts a `lambda_function` for each page. The `lambda_function` maps a single page of records.
 
-AWS Lambda functions require an entry point that takes a payload and a context. The entry point to the `lambda_shepherd` is `lambda_handler(payload, context)`. This entry point takes a json payload that generally looks like: 
+AWS Lambda functions require an entry point that takes a payload and a context. The entry point to the `lambda_shepherd` is `lambda_handler(payload, context)`. This entry point takes a JSON payload that generally looks like: 
 
 ```
 {
@@ -40,7 +49,7 @@ The entry point to the `lambda_function` is `lambda_handler(payload, context)`. 
 
 ## Mapper Software Architecture
 
-The Rikolti mapper is a conceptual grouping of objects that achieves the objective outlined above for a particular collection. The base mapper set is composed of three classes: a `VernacularReader` class, a `Record` class, and a `UCLDCWriter` class. 
+A Rikolti mapper is a conceptual grouping of objects that achieve the objective outlined at the start of this document for a particular collection. The base mapper set is composed of three classes: a `VernacularReader` class, a `Record` class, and a `UCLDCWriter` class. 
 
 A given mapper subclass set is typically composed of just two classes: a `Parser` class, and a `Record` class. The `Parser` should inherit from the `VernacularReader` and specifies a `Record` class as a member variable. 
 
@@ -52,25 +61,42 @@ The `lambda_function` enforces the following order of operations and takes as in
 4. Run each record's `.toUCLDC()` method to map the records to the UCLDC data model.
 5. Write the records to a page at `mapped_metadata/<collection_id>/<page_filename>.
 
-### VernacularReader and Parser subclasses
+### `VernacularReader` and `Parser` subclasses
 
 The `VernacularReader` defines the methods: `get_local_api_response()`, `get_s3_api_response()`, and `local_path()`. The Vernacular Reader generally knows how to read a vernacular api response - either from the local filesystem (in case DEBUG is set) or from s3. 
 
 `Parser` subclasses must, at a minimum, specify a `parse()` method. The `parse()` method should take a vernacular API response and understand how to parse it into individual metadata records. The `parse()` method should return a list of `Records`. 
 
-### Record class and subclasses
+### `Record` class and subclasses
 
 The `Record` base class stores a single metadata record in `self.source_metadata` member variable and defines helper and utility methods - methods which might at a future date constitute the basis for a DSL. Currently, that set is quite small and limited to just `collate_subfield`, but the intention is for it to grow. 
 
 `Record` subclasses must, at a minimum, specify a `to_UCLDC()` method. The `to_UCLDC()` method should understand how to map the source record to the UCLDC data model. The `to_UCLDC()` method should return a dictionary in the UCLDC data model. 
 
-### UCLDCWriter class
+### `UCLDCWriter` class
 
 The `UCLDCWriter` defines the methods: `write_local_mapped_metadata()`, `write_s3_mapped_metadata()`, and `local_path()`. The UCLDC Writer generally knows how to write a page of mapped metadata - either to the local filesystem (in the case DEBUG is set) or from s3. 
 
 # Writing a Mapper
 
-1. Find the preliminary parsing and mapping functions identified from the Migrating a Fetcher process. Identify which of this logic is doing parsing work and which is doing mapping work. Pull the parsing work into the Parser's `.parse()` method, and pull the mapping work into the Records's `.toUCLDC()` method. 
+1. Identify parsing and mapping functions previously done in the Fetcher.
+2. Migrate the parsing work to the `Parser`.
+3. Identify the ID selector enrichment chain item. TODO: where does this go exactly?
+4. Find the existing mapper in the dpla-ingestion codebase and analyze it.
+5. Refactor the existing mapper in the dpla-ingestion codebase. 
+6. Migrate the fetcher's mapping work and the mapper's mapping work to the `to_UCLDC()` method. 
+7. Run tests, analyze test output against enrichment chains for collections using this mapper. 
+
+Notes:
+One issue I see with this process is that we could get the mapper just so for, say, collection 92, but then turn our attention to collection 184 and realize that adjustments are needed to get collection 184 just so. Those adjustments could have impact on the mapper for collection 92, but because the mapping process has already been run for collection 92, we won't notice until we go to re-harvest collection 92. 
+
+On the other hand, in order to enforce a rule that all changes to a mapper are run across all collections using a given mapping, that would involve running mappers over potentially hundreds of collections every single time an update is made, and then running integration testing against existing data to ensure that the positive effects of a mapper change have taken, while no new problems have been produced anywhere else. 
+
+
+
+1. Find the preliminary parsing and mapping functions identified from the Migrating a Fetcher process. Identify which of this logic is doing parsing work and which is doing mapping work. 
+
+2. Pull the parsing work into the Parser's `.parse()` method.
 
 2. Each mapper has its own ID selector function except for `ucd_json`, `ucsf_solr`, `preservica_api` and `usc_oai_dc` - collection using these mappers use 1 of 2 different ID selector functions. Figure out what the ID selector function is for this mapper by searching the collection registry for the mapper type, and looking at the preceding enrichment chain item(s). 
 
