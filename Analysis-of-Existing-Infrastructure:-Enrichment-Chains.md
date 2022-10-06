@@ -32,7 +32,6 @@ def group_collections(collection_list, group_by, display_name='matched'):
 - Collections Ready for Publication with Enrichment Chains: 2,358
 
 ```python
-from library_collection.models import Collection
 num_total_collections = len(Collection.objects.all())
 num_collections_with_enrichments = len(Collection.objects.exclude(enrichments_item__exact=''))
 num_collections_ready_for_publication = len(Collection.objects.exclude(ready_for_publication=False))
@@ -53,7 +52,6 @@ print(
 - Number of Collections Using a Unique Enrichment Chain: 59 (~2.5%)
 
 ```python
-from library_collection.models import Collection
 rich_collections = Collection.published.all()
 unique_enrichments = group_collections(
     rich_collections, lambda c: c.enrichments_item)
@@ -105,7 +103,6 @@ The vast majority of enrichment chains start with getting an identifier. id_enri
 
 
 ```python
-from library_collection.models import Collection
 rich_collections = Collection.published.all()
 unique_id_enrichments = (rich_collections, lambda c: c.id_enrichment)
 num_id_enrichments = len(unique_id_enrichments)
@@ -116,7 +113,7 @@ long_tail = [ue for ue in unique_id_enrichments if ue['count'] == 1]
 num_collections_using_unique_id_enrichment = len(long_tail)
 table_view = ""
 for ue in unique_id_enrichments:
-    table_view = f"{table_view}| {ue['id_enrichment']} | {ue['count']} |\n"
+    table_view = f"{table_view}| {ue['matched']} | {ue['count']} |\n"
 
 print(
     f"- Unique ID Enrichments: {num_id_enrichments:,}\n"
@@ -129,4 +126,93 @@ print(
     f"{table_view}"
 )
 
+```
+
+## Mappers
+
+- Unique Mappers: 55
+- Number of Collections Using the Most Common ID Enrichment: 571 (~24%)
+- Number of Collections Using a Unique ID Enrichment: 14
+#### List of Mapper Types and Count of Collections:
+| Mapper Type | Count of Collections |
+| --- | --- |
+| /dpla_mapper?mapper_type=oac_dc | 571 |
+| /dpla_mapper?mapper_type=contentdm_oai_dc | 311 |
+| /dpla_mapper?mapper_type=ucsd_blacklight_dc | 292 |
+| /dpla_mapper?mapper_type=ucldc_nuxeo | 278 |
+| /dpla_mapper?mapper_type=cavpp_islandora | 245 |
+| /dpla_mapper?mapper_type=calpoly_oai_dc | 77 |
+| /dpla_mapper?mapper_type=usc_oai_dc | 75 |
+| /dpla_mapper?mapper_type=chapman_oai_dc | 48 |
+| /dpla_mapper?mapper_type=quartex_oai | 46 |
+| /dpla_mapper?mapper_type=csa_omeka | 44 |
+| /dpla_mapper?mapper_type=chs_islandora | 36 |
+| /dpla_mapper?mapper_type=flickr_sppl | 33 |
+| /dpla_mapper?mapper_type=omeka | 28 |
+| /dpla_mapper?mapper_type=sjsu_islandora | 24 |
+| /dpla_mapper?mapper_type=ucb_tind_marc | 23 |
+| /dpla_mapper?mapper_type=cmis_atom | 21 |
+| /dpla_mapper?mapper_type=up_oai_dc | 19 |
+| /dpla_mapper?mapper_type=preservica_api | 19 |
+| /dpla_mapper?mapper_type=youtube_video_snippet | 17 |
+| /dpla_mapper?mapper_type=ucd_json | 13 |
+| /dpla_mapper?mapper_type=burbank_islandora | 11 |
+| /dpla_mapper?mapper_type=arck_oai | 11 |
+| /dpla_mapper?mapper_type=ucsc_oai_dpla | 10 |
+| /dpla_mapper?mapper_type=csudh_contentdm_oai_dc | 10 |
+| /dpla_mapper?mapper_type=lapl_oai | 10 |
+| /dpla_mapper?mapper_type=black_gold_oai | 9 |
+| /dpla_mapper?mapper_type=islandora_oai_dc | 9 |
+| /dpla_mapper?mapper_type=pspl_oai_dc | 8 |
+| /dpla_mapper?mapper_type=chico_oai_dc | 7 |
+| /dpla_mapper?mapper_type=chula_vista_pl_contentdm_oai_dc | 5 |
+| /dpla_mapper?mapper_type=pastperfect_xml | 5 |
+| /dpla_mapper?mapper_type=flickr_sdasm | 5 |
+| /dpla_mapper?mapper_type=cca_vault_oai_dc | 4 |
+| /dpla_mapper?mapper_type=yosemite_oai_dc | 4 |
+| /dpla_mapper?mapper_type=ucla_solr_dc | 3 |
+| /dpla_mapper?mapper_type=omeka_nothumb | 3 |
+| /dpla_mapper?mapper_type=oac_dc_suppress_publisher | 2 |
+| /dpla_mapper?mapper_type=csu_sac_oai_dc | 2 |
+| /dpla_mapper?mapper_type=ucsf_solr | 2 |
+| /dpla_mapper?mapper_type=caltech_restrict | 2 |
+| /dpla_mapper?mapper_type=internet_archive | 2 |
+| /dpla_mapper?mapper_type=ucsb_aleph_marc | 1 |
+| /dpla_mapper?mapper_type=oac_dc_suppress_desc_2 | 1 |
+| /dpla_mapper?mapper_type=sfpl_marc | 1 |
+| /dpla_mapper?mapper_type=lapl_26096 | 1 |
+| /dpla_mapper?mapper_type=csl_marc | 1 |
+| /dpla_mapper?mapper_type=contentdm_oai_dc_get_sound_thumbs | 1 |
+| /dpla_mapper?mapper_type=ucb_bampfa_solr | 1 |
+| /dpla_mapper?mapper_type=csuci_mets | 1 |
+| /dpla_mapper?mapper_type=emuseum_xml | 1 |
+| /dpla_mapper?mapper_type=csu_dspace_mets | 1 |
+| /dpla_mapper?mapper_type=flickr_api | 1 |
+| /dpla_mapper?mapper_type=sierramadre_marc | 1 |
+| /dpla_mapper?mapper_type=sanjose_pastperfect | 1 |
+| /dpla_mapper?mapper_type=tv_academy_oai_dc | 1 |
+
+```python
+rich_collections = Collection.published.all()
+unique_mappers = group_collections(rich_collections, lambda c: c.mapper_type)
+num_unique_mappers = len(unique_mappers)
+unique_mappers.sort(key=lambda ue: ue['count'], reverse=True)
+num_collections_using_most_common_mapper = unique_mappers[0]['count']
+percent_collections_using_most_common_mapper = unique_mappers[0]['count']/len(Collection.published.all())
+long_tail = [ue for ue in unique_mappers if ue['count'] == 1]
+num_collections_using_unique_mapper = len(long_tail)
+table_view = ""
+for ue in unique_mappers:
+    table_view = f"{table_view}| {ue['matched']} | {ue['count']} |\n"
+
+print(
+    f"- Unique Mappers: {num_unique_mappers:,}\n"
+    f"- Number of Collections Using the Most Common ID Enrichment: "
+    f"{num_collections_using_most_common_mapper:,} (~{percent_collections_using_most_common_mapper:.0%})\n"
+    f"- Number of Collections Using a Unique ID Enrichment: {num_collections_using_unique_mapper:,}\n"
+    f"#### List of Mapper Types and Count of Collections:\n"
+    "| Mapper Type | Count of Collections |\n"
+    "| --- | --- |\n"
+    f"{table_view}"
+)
 ```
