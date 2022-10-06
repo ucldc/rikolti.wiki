@@ -67,6 +67,8 @@ print(
 ```
 
 ## ID Enrichments
+The vast majority of enrichment chains start with getting an identifier. id_enrichment is defined per [ucldc/avram: library_collection.models.Collection: id_enrichment(self)](https://github.com/ucldc/avram/blob/master/library_collection/models.py#L220)
+
 - Unique ID Enrichments: 14
 - Number of Collections Using the Most Common ID Enrichment: 1,429 (~61%)
 - Number of Collections Using a Unique ID Enrichment: 2
