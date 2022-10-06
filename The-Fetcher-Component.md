@@ -1,4 +1,4 @@
-This documentation assumes a functional knowledge of Python, a theoretical understanding of stateless iterators and/or generator functions, a basic understanding of AWS services - particularly AWS Lambda - and boto3 as a mechanism for writing Python that interacts with AWS services. 
+This documentation assumes a functional knowledge of Python, the requests library, and boto3 as a mechanism for writing python to interact with AWS services. This documentation additionally assumes a theoretical understanding of stateless iterators and/or generator functions and a basic understanding of what the AWS Lambda service does (if not all the particulars). 
 
 To follow the step-by-step guidelines for Migrating a Fetcher, this documentation assumes you have ssh access to the Collection Registry machine, access to the registry role account, and familiarity with running the Django shell. 
 
@@ -135,7 +135,7 @@ It's easiest to develop against a smaller collection, but try selecting at least
 
 **Key Takeaway: Given that the existing source code uses actual generator classes, much of the code we are interested in migrating lives in the existing fetcher's `__init__()` and `next()` methods.**
 
-## 2. Extract fetcher-level mapping
+## 3. Extract fetcher-level mapping
 
 As stated above, the Fetcher initialization process _seems_ to set up data we'll need for fetching from the institutional API but does not seem to make that first fetch request; but also seems to lack some standardization. Some examples:
 
@@ -153,7 +153,7 @@ The new fetcher will not perform any of this parsing or preliminary mapping work
 
 - TODO: should we store response metadata alongside the response body? Caching?
 
-## 3. Existing Harvest Endpoint & Extra Data
+## 4. Existing Harvest Endpoint & Extra Data
 
 The existing fetchers and the new Rikolti fetchers both utilize the harvest api url and harvest extra data stored in the Collection Registry. To start developing a Rikolti fetcher, you'll want to get a few sample api urls for that harvest type and survey the kinds of information stored in harvest extra data. While it is just one field, sometimes multiple pieces of data are stored there using a delimiter. 
 
@@ -172,9 +172,35 @@ harvest_data = [{
 harvest_data
 ```
 
-## 5. New `harvest_data` data model
+## 5. Determine how pagination works for this fetcher from looking at the old fetcher and curling harvest endpoint/harvest extra data. 
 
-Typically includes at least the existing `url_harvest` and `harvest_extra_data`. Rename `harvest_extra_data` so that it makes sense for the given harvest type. Sometimes we've shoe-horned several pieces of "extra data" into the `harvest_extra_data` field with some delimiter character. Split this out into multiple keys in the `harvest_data` model. 
+Is there a resumption token in the response from the previous page? Is there a page number? 
+
+## 6. New `harvest_data` data model
+
+Typically includes at least the existing `url_harvest` and `harvest_extra_data`. Rename `harvest_extra_data` so that it makes sense for the given harvest type. 
+
+Sometimes we've shoe-horned several pieces of "extra data" into the `harvest_extra_data` field with some delimiter character. For bonus points, it is better to be explicit with the data needed to fetch a collection - split this out into multiple keys in the `harvest_data` model, but also allow for the historical use of one string with delimiter characters. 
+
+The `harvest_data` model should also include some sort of way to specify the page we are interested in fetching, but assume the first page if none is provided. 
+
+## 7. Write `build_fetch_request` method
+
+This method should use the `harvest_data` data model to construct, at a minimum, a dictionary containing the key `url` as well as any other parameters to pass through to [requests.get()](https://requests.readthedocs.io/en/latest/api/#requests.get). 
+
+Once this step is complete, you should be able to run your Fetcher, though it will only fetch the first page and the results won't get stashed anywhere. 
+
+## 8. Write the `check_page` method
+
+This method should somehow check that the response is a meaningful response. 
+
+Once this step is complete, you should be able to run your Fetcher. It will only fetch the first page of results, but the results should get stashed (either locally, or on s3 depending on your environment)
+
+## 9. Write the `increment` method
+
+This method should update the `harvest_data` data model for the next page. 
+
+Once this step is complete, you should be able to run your Fetcher to fetch all pages of results. 
 
 # Deploying the Fetcher
 
