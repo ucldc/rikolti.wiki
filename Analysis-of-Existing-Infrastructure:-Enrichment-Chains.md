@@ -1,180 +1,73 @@
 # Unique Enrichment Chains 
+[Last Updated Oct 5, 2022]
 
-As of Feb. 13th, 2020, there are 27,341 total collections in the registry, of which only 2,699 collections have enrichment chains. Across those 2,699 collections, there are 139 unique enrichment chains. 
+- Total Collections: 27,797 
+- Collections with Enrichment Chains: 3,184 
+- Collections Ready for Publication: 2,358
+- Collections Ready for Publication with Enrichment Chains: 2,358
+- Unique Enrichment Chains: 133
+- Number of Collections Using the Most Common Enrichment Chain: 407 (~17%)
+- Number of Collections Using the 10 Most Common Enrichment Chains: 1,635 (69%)
+- Number of Collections Using a Unique Enrichment Chain: 59 (2.5%)
 
-The most common enrichment chain is used 651 times (~24% of collections with enrichment chains). 
-About 74% of collections with enrichment chains have one of the top 10 most common enrichment chains. 
-
-64 collections have their own unique enrichment chain.
-
-The number of collections implementing the 10 most common enrichment chains: 
-`651, 436, 174, 148, 136, 131, 110, 80, 63, 60`
-
-## The 5 most common enrichment chains:
-
-651 collections implement this chain:
-```
-/select-oac-id,
-/dpla_mapper?mapper_type=oac_dc,
-/strip_html,
-/set_context,
-/cleanup_value,
-/move_date_values?prop=sourceResource%2Fsubject,
-/move_date_values?prop=sourceResource%2Fspatial,
-/shred?prop=sourceResource%2Fspatial&delim=--,
-/capitalize_value?exclude=sourceResource%2Frelation,
-/enrich-subject,
-/enrich_earliest_date,
-/enrich_date,
-/enrich-type,
-/enrich-format,
-/enrich_location,
-/geocode,
-/copy_prop?prop=sourceResource%2Fpublisher&to_prop=dataProvider,
-/enrich_language,
-/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fname&substitution=iso639_3,
-/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fiso639_3&substitution=iso639_3&inverse=True,
-/copy_prop?prop=provider%2Fname&to_prop=dataProvider&skip_if_exists=True,
-/set_prop?prop=sourceResource%2FstateLocatedIn&value=California,
-/enrich_location?prop=sourceResource%2FstateLocatedIn,
-/validate_mapv3
-```
---------------------------------------------
-436 collections implement this chain: 
-```
-/select-oac-id,
-/dpla_mapper?mapper_type=oac_dc,
-/strip_html,
-/set_context,
-/cleanup_value,
-/move_date_values?prop=sourceResource%2Fsubject,
-/move_date_values?prop=sourceResource%2Fspatial,
-/shred?prop=sourceResource%2Fspatial&delim=--,
-/capitalize_value?exclude=sourceResource%2Frelation,
-/enrich-subject,
-/enrich_earliest_date,
-/enrich_date,
-/enrich_date?prop=sourceResource%2Fdate,
-/enrich-type,
-/enrich-format,
-/enrich_location,
-/copy_prop?prop=sourceResource%2Fpublisher&to_prop=dataProvider,
-/enrich_language,
-/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fname&substitution=iso639_3,
-/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fiso639_3&substitution=iso639_3&inverse=True,
-/copy_prop?prop=provider%2Fname&to_prop=dataProvider&skip_if_exists=True,
-/set_prop?prop=sourceResource%2FstateLocatedIn&value=California,
-/enrich_location?prop=sourceResource%2FstateLocatedIn,
-/filter_fields?keys=sourceResource,
-/required-values-from-collection-registry?field=rights&mode=fill,
-/required-values-from-collection-registry?field=type&mode=fill,
-/required-values-from-collection-registry?field=title&mode=fill,
-/set-ucldc-dataprovider,
-/dedupe-sourceresource,
-/validate_mapv3
-```
---------------------------------------------
-174 collections implement this chain:
-```
-/dpla_mapper?mapper_type=cavpp_islandora,
-/replace_substring?prop=sourceResource&old=Unknown&new=,
-/strip_html,
-/cleanup_value,
-/move_date_values?prop=sourceResource%2Fsubject,
-/move_date_values?prop=sourceResource%2Fspatial,
-/shred?prop=sourceResource%2Fspatial&delim=--,
-/enrich-subject,
-/enrich_earliest_date,
-/enrich_date,
-/enrich-type,
-/enrich-format,
-/enrich_location,
-/copy_prop?prop=originalRecord%2Fcollection&to_prop=dataProvider,
-/enrich_language,
-/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fname&substitution=iso639_3,
-/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fiso639_3&substitution=iso639_3&inverse=True,
-/copy_prop?prop=provider%2Fname&to_prop=dataProvider&skip_if_exists=true,
-/set_prop?prop=sourceResource%2FstateLocatedIn&value=California,
-/enrich_location?prop=sourceResource%2FstateLocatedIn,
-/shred?prop=sourceResource%2Fsubject%2Fname,
-/shred?prop=sourceResource%2Fcreator,
-/shred?prop=sourceResource%2Ftype,
-/filter_fields?keys=sourceResource,
-/required-values-from-collection-registry?field=rights&mode=fill,
-/required-values-from-collection-registry?field=type&mode=fill,
-/required-values-from-collection-registry?field=title&mode=fill,
-/set-ucldc-dataprovider,
-/dedupe-sourceresource,
-/validate_mapv3
-```
---------------------------------------------
-148 collections implement this chain:
-```
-/dpla_mapper?mapper_type=ucldc_nuxeo,
-/enrich_earliest_date,
-/enrich_date,
-/filter_fields?keys=sourceResource,
-/required-values-from-collection-registry?field=rights&mode=fill,
-/required-values-from-collection-registry?field=type&mode=fill,
-/required-values-from-collection-registry?field=title&mode=fill,
-/set-ucldc-dataprovider,
-/dedupe-sourceresource,
-/validate_mapv3
-```
---------------------------------------------
-136 collections implement this chain:
-```
-/dpla_mapper?mapper_type=contentdm_oai_dc,
-/cleanup_value,
-/move_date_values?prop=sourceResource%2Fsubject,
-/move_date_values?prop=sourceResource%2Fspatial,
-/shred?prop=sourceResource%2Fspatial&delim=--,
-/enrich-subject,
-/enrich_earliest_date,
-/enrich_date,
-/enrich-type,
-/enrich-format,
-/enrich_location,
-/copy_prop?prop=originalRecord%2Fcollection&to_prop=dataProvider,
-/enrich_language,
-/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fname&substitution=iso639_3,
-/lookup?prop=sourceResource%2Flanguage%2Fname&target=sourceResource%2Flanguage%2Fiso639_3&substitution=iso639_3&inverse=True,
-/copy_prop?prop=provider%2Fname&to_prop=dataProvider&no_overwrite=True,
-/set_prop?prop=sourceResource%2FstateLocatedIn&value=California,
-/enrich_location?prop=sourceResource%2FstateLocatedIn,
-/shred?prop=sourceResource%2Fsubject%2Fname,
-/shred?prop=sourceResource%2Fcreator,
-/shred?prop=sourceResource%2Ftype,
-/filter_fields?keys=sourceResource,
-/required-values-from-collection-registry?field=rights&mode=fill,
-/required-values-from-collection-registry?field=type&mode=fill,
-/set-ucldc-dataprovider,
-/dedupe-sourceresource,
-/validate_mapv3
-```
---------------------------------------------
-## Code used: 
+From the Collection Registry machine:
 ```shell
 python manage.py shell
 ```
 ```python
 from library_collection.models import Collection
-rich_collection = Collection.objects.exclude(enrichments_item__exact='')
+```
+```python
+# Total Collections: 27,797
+len(Collection.objects.all())
+```
+```python
+# Collections with Enrichment Chains: 3,184
+len(Collection.objects.exclude(enrichments_item__exact=''))
+```
+```python
+# Collections Ready for Publication: 2,358
+len(Collection.objects.exclude(ready_for_publication=False))
+```
+```python
+# Collections Ready for Publication with Enrichment Chains: 2,358
+len(Collection.published.all())
+```
+```python
+# Unique Enrichment Chains: 133
 unique_enrichments = []
+rich_collections = Collection.published.all()
+while len(rich_collections) > 0:
+    remainder = []
+    matched = []
+    enrichment = rich_collections[0].enrichments_item
+    for collection in rich_collections:
+        if collection.enrichments_item == enrichment:
+            matched.append(collection)
+        else:
+            remainder.append(collection)
+    unique_enrichments.append({'enrichment_string': enrichment, 'collections': matched, 'count': len(matched)})
+    rich_collections = remainder
 
-while len(rich_collection) > 0:
-	remainder = []
-	matched = []
-	enrichment = rich_collection[0].enrichments_item
-	print(enrichment)
-	for collection in rich_collection:
-	    if collection.enrichments_item == enrichment:
-	        matched.append(collection)
-	    else:
-	        remainder.append(collection)
-
-	print(len(matched))
-	print(len(remainder))
-	unique_enrichments.append({'enrichment_string': enrichment, 'collections': matched, 'count': len(matched)})
-	rich_collection = remainder
+len(unique_enrichments)
+```
+```python
+# Number of Collections Using the Most Common Enrichment Chain: 407 (17%)
+unique_enrichments.sort(key=lambda ue: ue['count'], reverse=True)
+unique_enrichments[0]['count']
+unique_enrichments[0]['count']/len(Collection.published.all())
+```
+```python
+# Number of Collections Using the 10 Most Common Enrichment Chains: 1,635 (69%)
+most_common_count = [ue['count'] for ue in unique_enrichments[:10]]
+most_common_count
+# >>> [407, 243, 217, 160, 138, 131, 123, 76, 71, 69]
+sum(most_common_count)
+sum(most_common_count)/len(Collection.published.all())
+```
+```python
+# Number of Collections Using a Unique Enrichment Chain: 59 (2.5%)
+long_tail = [ue for ue in unique_enrichments if ue['count'] == 1]
+len(long_tail)
+len(long_tail)/len(Collection.published.all())
 ```
