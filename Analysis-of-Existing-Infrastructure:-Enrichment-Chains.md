@@ -1,40 +1,35 @@
-# Unique Enrichment Chains 
+# Enrichment Chains 
 [Last Updated Oct 5, 2022]
 
+## Collection Count
 - Total Collections: 27,797 
 - Collections with Enrichment Chains: 3,184 
 - Collections Ready for Publication: 2,358
 - Collections Ready for Publication with Enrichment Chains: 2,358
-- Unique Enrichment Chains: 133
-- Number of Collections Using the Most Common Enrichment Chain: 407 (~17%)
-- Number of Collections Using the 10 Most Common Enrichment Chains: 1,635 (69%)
-- Number of Collections Using a Unique Enrichment Chain: 59 (2.5%)
 
-From the Collection Registry machine:
-```shell
-python manage.py shell
-```
 ```python
 from library_collection.models import Collection
+num_total_collections = len(Collection.objects.all())
+num_collections_with_enrichments = len(Collection.objects.exclude(enrichments_item__exact=''))
+num_collections_ready_for_publication = len(Collection.objects.exclude(ready_for_publication=False))
+num_collections_ready_and_with_enrichments = len(Collection.published.all())
+print(
+    f"- Total Collections: {num_total_collections:,}\n"
+    f"- Collections with Enrichment Chains: {num_collections_with_enrichments:,}\n"
+    f"- Collections Ready for Publication: {num_collections_ready_for_publication:,}\n"
+    f"- Collections Ready for Publication with Enrichment Chains: {num_collections_ready_and_with_enrichments:,}"
+)
+
 ```
+
+## Unique Enrichment Chains
+- Unique Enrichment Chains: 133
+- Number of Collections Using the Most Common Enrichment Chain: 407 (~17.3%)
+- Number of Collections Using the 10 Most Common Enrichment Chains: 1,635 (~69.3%)
+- Number of Collections Using a Unique Enrichment Chain: 59 (~2.5%)
+
 ```python
-# Total Collections: 27,797
-len(Collection.objects.all())
-```
-```python
-# Collections with Enrichment Chains: 3,184
-len(Collection.objects.exclude(enrichments_item__exact=''))
-```
-```python
-# Collections Ready for Publication: 2,358
-len(Collection.objects.exclude(ready_for_publication=False))
-```
-```python
-# Collections Ready for Publication with Enrichment Chains: 2,358
-len(Collection.published.all())
-```
-```python
-# Unique Enrichment Chains: 133
+from library_collection.models import Collection
 unique_enrichments = []
 rich_collections = Collection.published.all()
 while len(rich_collections) > 0:
@@ -49,25 +44,86 @@ while len(rich_collections) > 0:
     unique_enrichments.append({'enrichment_string': enrichment, 'collections': matched, 'count': len(matched)})
     rich_collections = remainder
 
-len(unique_enrichments)
-```
-```python
-# Number of Collections Using the Most Common Enrichment Chain: 407 (17%)
+num_enrichment_chains = len(unique_enrichments)
 unique_enrichments.sort(key=lambda ue: ue['count'], reverse=True)
-unique_enrichments[0]['count']
-unique_enrichments[0]['count']/len(Collection.published.all())
-```
-```python
-# Number of Collections Using the 10 Most Common Enrichment Chains: 1,635 (69%)
+num_collections_using_most_common_chain = unique_enrichments[0]['count']
+percent_collections_using_most_common_chain = unique_enrichments[0]['count']/len(Collection.published.all())
 most_common_count = [ue['count'] for ue in unique_enrichments[:10]]
-most_common_count
-# >>> [407, 243, 217, 160, 138, 131, 123, 76, 71, 69]
-sum(most_common_count)
-sum(most_common_count)/len(Collection.published.all())
-```
-```python
-# Number of Collections Using a Unique Enrichment Chain: 59 (2.5%)
+num_collections_using_10_most_common_chains = sum(most_common_count)
+percent_collections_using_10_most_common_chains = sum(most_common_count)/len(Collection.published.all())
 long_tail = [ue for ue in unique_enrichments if ue['count'] == 1]
-len(long_tail)
-len(long_tail)/len(Collection.published.all())
+num_collections_using_unique_chain = len(long_tail)
+percent_collections_using_unique_chain = len(long_tail)/len(Collection.published.all())
+print(
+    f"- Unique Enrichment Chains: {num_enrichment_chains:,}\n"
+    f"- Number of Collections Using the Most Common Enrichment Chain: "
+    f"{num_collections_using_most_common_chain:,} (~{percent_collections_using_most_common_chain:.1%})\n"
+    f"- Number of Collections Using the 10 Most Common Enrichment Chains: "
+    f"{num_collections_using_10_most_common_chains:,} (~{percent_collections_using_10_most_common_chains:.1%})\n"
+    f"- Number of Collections Using a Unique Enrichment Chain: "
+    f"{num_collections_using_unique_chain:,} (~{percent_collections_using_unique_chain:.1%})"
+)
+
+```
+
+## ID Enrichments
+- Unique ID Enrichments: 14
+- Number of Collections Using the Most Common ID Enrichment: 1,429 (~61%)
+- Number of Collections Using a Unique ID Enrichment: 2
+#### List of ID Enrichments and Count of Collections:
+| ID Enrichment | Count of Collections |
+| --- | --- |
+| /select-id?prop=id | 1429 |
+| /select-oac-id | 570 |
+| /select-id?prop=uid | 278 |
+| /select-cmis-atom-id | 21 |
+| /select-preservica-id | 18 |
+| None | 15 |
+| /select-id?prop=metadata/identifier | 7 |
+| select-id?prop=id | 6 |
+| select-oac-id | 4 |
+| /select-id?prop=PID | 3 |
+| /select-id?prop=identifier | 3 |
+| /csl-marc-id | 2 |
+| /ucsb-aleph-marc-id | 1 |
+| /sfpl-marc-id | 1 |
+
+
+```python
+from library_collection.models import Collection
+unique_id_enrichments = []
+rich_collections = Collection.published.all()
+while len(rich_collections) > 0:
+    remainder = []
+    matched = []
+    id_enrichment = rich_collections[0].id_enrichment
+    for collection in rich_collections:
+        if collection.id_enrichment == id_enrichment:
+            matched.append(collection)
+        else:
+            remainder.append(collection)
+    unique_id_enrichments.append({'id_enrichment': id_enrichment, 'collections': matched, 'count': len(matched)})
+    rich_collections = remainder
+
+num_id_enrichments = len(unique_id_enrichments)
+unique_id_enrichments.sort(key=lambda ue: ue['count'], reverse=True)
+num_collections_using_most_common_id_enrichment = unique_id_enrichments[0]['count']
+percent_collections_using_most_common_chain = unique_id_enrichments[0]['count']/len(Collection.published.all())
+long_tail = [ue for ue in unique_id_enrichments if ue['count'] == 1]
+num_collections_using_unique_id_enrichment = len(long_tail)
+table_view = ""
+for ue in unique_id_enrichments:
+    table_view = f"{table_view}| {ue['id_enrichment']} | {ue['count']} |\n"
+
+print(
+    f"- Unique ID Enrichments: {num_id_enrichments:,}\n"
+    f"- Number of Collections Using the Most Common ID Enrichment: "
+    f"{num_collections_using_most_common_id_enrichment:,} (~{percent_collections_using_most_common_chain:.0%})\n"
+    f"- Number of Collections Using a Unique ID Enrichment: {num_collections_using_unique_id_enrichment:,}\n"
+    f"#### List of ID Enrichments and Count of Collections:\n"
+    "| ID Enrichment | Count of Collections |\n"
+    "| --- | --- |\n"
+    f"{table_view}"
+)
+
 ```
