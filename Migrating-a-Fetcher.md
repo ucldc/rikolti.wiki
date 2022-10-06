@@ -1,9 +1,28 @@
-# Fetcher, Generically
+# The Fetcher Component
 
-The fetcher is a stateless iterator inspired by python generators and written in python. (PyCon 2013 talk by Ned Batchelder on generators: https://www.youtube.com/watch?v=EnSu9hHGq5o) All the fetcher must do is hit an institution's API, check that we've gotten a meaningful response, stash the response in s3, and increment to get the next page of results. Because of this very simple job, we've chosen to deploy the fetcher as an AWS Lambda function for a serverless solution with very low start-up cost (as compared to creating a Fargate container). 
+## Requirements
 
-## AWS Lambda
-AWS Lambda functions require an entry point that takes a payload and a context. The entry point to our AWS Lambda function is [lambda_handler(payload, context)](https://github.com/ucldc/rikolti/blob/main/metadata-fetcher/lambda_function.py#L36). This entry point takes a json payload that generically looks like:
+Fetching metadata from a source institutions is the very first thing that must happen before any other harvester activities. The fetcher must hit an institution's API, check that we've gotten a meaningful response, stash the response locally, and increment to get the next page of results. 
+
+The fetcher must gracefully fail in the following particular cases: 
+1. We have for one reason or another been unable to hit an institution's API
+2. The institution's API has returned something other than a 2xx status code
+3. The institution's API has returned a 2xx status code, but the response is empty or we are otherwise unable to understand it
+4. We are unable to stash the response locally
+5. We are unable to increment the next page of results
+
+In these cases, failing gracefully typically means continuing to retrieve as much as we are able, while reporting out as much detail as possible about what we were unable to fetch. It also means that our fetcher should be able to operate at both a collection level (paginating over many pages of data), as well as the singular page level such that we can try again manually. 
+
+## Theoretical Implementation
+
+The fetcher is a stateless iterator inspired by python generators and written in python. (PyCon 2013 talk by Ned Batchelder on generators: https://www.youtube.com/watch?v=EnSu9hHGq5o) Because of it's very simple job (hit API, check response, stash results, increment page), we've chosen to deploy the fetcher as an AWS Lambda function for a serverless solution with very low start-up cost as compared to creating a Fargate container. We make the following assumptions about our choice to use Lambda:
+
+1. It will be reasonably trivial to switch to using Fargate if, for some reason, Lambda doesn't quite meet our needs. 
+2. It will be reasonably trivial to trigger lambda to run via boto3 or the command line, or by setting up an API Gateway to send HTTP requests, setting up the lambda to listen to changes in s3, or setting up the lambda to listen to Amazon SQS. 
+3. Given this range of input options, we also assume it will be reasonably trivial to hook a Lambda function into some workflow management system such as AWS Steps, Apache Airflow, etc. 
+
+### AWS Lambda
+AWS Lambda functions require the author to specify an entry point that takes a payload and a context. The entry point to our AWS Lambda function is [lambda_handler(payload, context)](https://github.com/ucldc/rikolti/blob/main/metadata-fetcher/lambda_function.py#L36). This entry point takes a json payload that generically looks like:
 
 ```python
 {
@@ -31,7 +50,7 @@ The `Fetcher` abstract class defines `fetch_page(self)`, which generally enforce
 4. Stashing records on s3
 5. Incrementing the Fetcher's internal state. 
 
-To this end, the Fetcher abstract class generically handles any errors raised by `requests.get()`, as well as the stashing of files on s3. The following method signatures: `build_fetch_request(self)`, `check_page(self, http_resp)`, `increment(self, http_resp)`, and `json(self)` are left to be implemented by Fetcher subclasses. 
+To this end, the Fetcher abstract class generically handles any errors raised by `requests.get()`, as well as the stashing of files on s3. The following method signatures: `build_fetch_request(self)`, `check_page(self, http_resp)`, `increment(self, http_resp)`, and `json(self)` are left to be implemented by Fetcher subclasses. Any errors encountered during check_page are left for the subclass implementation to raise.  
 
 > Note: The `Fetcher` is designed to use a `DEBUG` flag to run locally and stash metadata on the local filesystem. If `DEBUG` is False, the metadata fetcher will stash metadata on s3 and will run in AWS. The Fetcher abstract class also generically handles this difference with `fetch_to_local` and `fetch_to_s3`. 
 
