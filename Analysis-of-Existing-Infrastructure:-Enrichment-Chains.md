@@ -1,6 +1,30 @@
 # Enrichment Chains 
 [Last Updated Oct 5, 2022]
 
+This document assumes you have access to the Collection Registry machine, can use the registry role account, and have run `python manage.py shell` from within the avram codebase. This document also assumes you have run the following python code before running any of the scripts listed below:
+
+```python
+from library_collection.models import Collection
+def group_collections(collection_list, group_by, display_name='matched'):
+    group_list = []
+    while len(collection_list) > 0:
+        remainder = []
+        matched = []
+        match_value = group_by(collection_list[0])
+        for collection in collection_list:
+            if group_by(collection) == match_value:
+                matched.append(collection)
+            else:
+                remainder.append(collection)
+        group_list.append({
+            display_name: match_value,
+            'collections': matched,
+            'count': len(matched)
+        })
+        collection_list = remainder
+    return group_list
+```
+
 ## Collection Count
 - Total Collections: 27,797 
 - Collections with Enrichment Chains: 3,184 
@@ -30,20 +54,9 @@ print(
 
 ```python
 from library_collection.models import Collection
-unique_enrichments = []
 rich_collections = Collection.published.all()
-while len(rich_collections) > 0:
-    remainder = []
-    matched = []
-    enrichment = rich_collections[0].enrichments_item
-    for collection in rich_collections:
-        if collection.enrichments_item == enrichment:
-            matched.append(collection)
-        else:
-            remainder.append(collection)
-    unique_enrichments.append({'enrichment_string': enrichment, 'collections': matched, 'count': len(matched)})
-    rich_collections = remainder
-
+unique_enrichments = group_collections(
+    rich_collections, lambda c: c.enrichments_item)
 num_enrichment_chains = len(unique_enrichments)
 unique_enrichments.sort(key=lambda ue: ue['count'], reverse=True)
 num_collections_using_most_common_chain = unique_enrichments[0]['count']
@@ -93,20 +106,8 @@ The vast majority of enrichment chains start with getting an identifier. id_enri
 
 ```python
 from library_collection.models import Collection
-unique_id_enrichments = []
 rich_collections = Collection.published.all()
-while len(rich_collections) > 0:
-    remainder = []
-    matched = []
-    id_enrichment = rich_collections[0].id_enrichment
-    for collection in rich_collections:
-        if collection.id_enrichment == id_enrichment:
-            matched.append(collection)
-        else:
-            remainder.append(collection)
-    unique_id_enrichments.append({'id_enrichment': id_enrichment, 'collections': matched, 'count': len(matched)})
-    rich_collections = remainder
-
+unique_id_enrichments = (rich_collections, lambda c: c.id_enrichment)
 num_id_enrichments = len(unique_id_enrichments)
 unique_id_enrichments.sort(key=lambda ue: ue['count'], reverse=True)
 num_collections_using_most_common_id_enrichment = unique_id_enrichments[0]['count']
