@@ -1,10 +1,8 @@
-# The Fetcher Component
-
 This documentation assumes a functional knowledge of Python, a theoretical understanding of stateless iterators and/or generator functions, a basic understanding of AWS services - particularly AWS Lambda - and boto3 as a mechanism for writing Python that interacts with AWS services. 
 
 To follow the step-by-step guidelines for Migrating a Fetcher, this documentation assumes you have ssh access to the Collection Registry machine, access to the registry role account, and familiarity with running the Django shell. 
 
-## Requirements
+# Requirements
 
 Fetching metadata from a source institutions is the very first thing that must happen before any other harvester activities. The fetcher must hit an institution's API, check that we've gotten a meaningful response, stash the response locally, and increment to get the next page of results. 
 
@@ -17,7 +15,7 @@ The fetcher must gracefully fail in the following particular cases:
 
 In these cases, failing gracefully typically means continuing to retrieve as much as we are able, while reporting out as much detail as possible about what we were unable to fetch. It also means that our fetcher should be able to operate at both a collection level (paginating over many pages of data), as well as the singular page level such that we can try again manually. 
 
-## Theoretical Implementation
+# Theoretical Implementation
 
 The fetcher is a stateless iterator inspired by python generators and written in python. (PyCon 2013 talk by Ned Batchelder on generators: https://www.youtube.com/watch?v=EnSu9hHGq5o) Because of it's very simple job (hit API, check response, stash results, increment page), we've chosen to deploy the fetcher as an AWS Lambda function for a serverless solution with very low start-up cost as compared to creating a Fargate container. We make the following assumptions about our choice to use Lambda:
 
@@ -25,7 +23,7 @@ The fetcher is a stateless iterator inspired by python generators and written in
 2. It will be reasonably trivial to trigger lambda to run via boto3 or the command line, or by setting up an API Gateway to send HTTP requests, setting up the lambda to listen to changes in s3, or setting up the lambda to listen to Amazon SQS. 
 3. Given this range of input options, we also assume it will be reasonably trivial to hook a Lambda function into some workflow management system such as AWS Steps, Apache Airflow, etc. 
 
-### AWS Lambda
+## AWS Lambda
 AWS Lambda functions require the author to specify an entry point that takes a payload and a context. The entry point to our AWS Lambda function is [lambda_handler(payload, context)](https://github.com/ucldc/rikolti/blob/main/metadata-fetcher/lambda_function.py#L36). This entry point takes a json payload that generically looks like:
 
 ```python
@@ -45,7 +43,7 @@ Each AWS Lambda function call should typically retrieve only 1 page of metadata 
 
 > Note: While AWS Lambda functions do time out at 15 minutes, under the hood AWS Lambda keeps instances warm - so we do not see a significant overhead in performance by starting a new lambda function for each page. 
 
-### Fetcher Class
+## Fetcher Class
 
 The `Fetcher` abstract class defines `fetch_page(self)`, which generally enforces the following workflow: 
 1. Building a request
@@ -58,7 +56,7 @@ To this end, the Fetcher abstract class generically handles any errors raised by
 
 > Note: The `Fetcher` is designed to use a `DEBUG` flag to run locally and stash metadata on the local filesystem. If `DEBUG` is False, the metadata fetcher will stash metadata on s3 and will run in AWS. The Fetcher abstract class also generically handles this difference with `fetch_to_local` and `fetch_to_s3`. 
 
-#### `__init__(self)`
+### `__init__(self)`
 It is assumed the `__init__(self)` method will have to be subclassed in order to initialize the fetcher with data specific to a particular fetcher type that is stored in the `payload['harvest_data']` dictionary. For the NuxeoFetcher, a `harvest_data` value of:
 
 ```
@@ -84,19 +82,19 @@ will start a new fetch task at the beginning of the McDaniel collection, while a
 
 will start fetching the documents in the Nuxeo folder Box 13 of the McDaniel collection. You can imagine an OAI `harvest_data` that included, for example, a resumption token. 
 
-#### `build_fetch_request(self)`
+### `build_fetch_request(self)`
 Builds a dictionary of parameters for the call to that institution's API using `requests.get()`. This method should minimally return `{'url': <str>}` but may also include `{'headers': {}, 'params': {}}` or any other options accepted by [requests.get()](https://docs.python-requests.org/en/latest/api/#requests.get). This method takes no arguments - the fetcher's own internal state as set by `__init__` should know enough to produce this fetch request's parameters. 
 
-#### `check_page(self, http_resp)`
+### `check_page(self, http_resp)`
 Checks that the `http_resp` from the institution's API contains metadata records. This method should return a boolean indicating if the page contains records and should be saved. This method should handle, for example, instances where the institutional API returns a 200 status code, but the response contains an error message stating there are no records found. Takes as an argument a [requests.Response](https://docs.python-requests.org/en/latest/api/#requests.Response) object.
 
-#### `increment(self, http_resp)`
+### `increment(self, http_resp)`
 Increments the internal state of the fetcher for fetching the next page. This method has no return value, but instead updates class member variables. Takes as an argument the [requests.Response](https://docs.python-requests.org/en/latest/api/#requests.Response) object from the institutional API call, which often includes either a resumptionToken or page information relevant for producing the next request. This is comparable to the `__next__()` python function. 
 
-#### `json(self)`
+### `json(self)`
 Builds a json serialization of the current internal state of the fetcher to be passed as a payload to the next lambda function. Returns `json.dumps(<dict>)`, or `None` if there are no more pages to fetch. 
 
-## Writing a Fetcher Subclass
+# Writing a Fetcher Subclass
 
 1. Identify a few test collections
 1. Look up the old fetcher in the [existing harvester codebase](https://github.com/ucldc/harvester/tree/master/harvester/fetcher).
