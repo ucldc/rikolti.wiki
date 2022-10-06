@@ -1,11 +1,12 @@
-# Enrichment Chains 
 [Last Updated Oct 5, 2022]
 
-This document assumes you have access to the Collection Registry machine, can use the registry role account, and have run `python manage.py shell` from within the avram codebase. This document also assumes you have run the following python code before running any of the scripts listed below:
+This document assumes you are familiar with the existing harvester operations, the Collection Registry, and the concept of enrichment chains. 
+
+In order to run the code samples in this document, you have ssh access to the Collection Registry machine, can use the registry role account, and have run `python manage.py shell` from within the avram codebase. This document also assumes you have run the following python code before running any of the scripts listed below:
 
 ```python
 from library_collection.models import Collection
-def group_collections(collection_list, group_by, display_name='matched'):
+def group_collections(collection_list, group_by, dict_name='matched'):
     group_list = []
     while len(collection_list) > 0:
         remainder = []
@@ -17,7 +18,7 @@ def group_collections(collection_list, group_by, display_name='matched'):
             else:
                 remainder.append(collection)
         group_list.append({
-            display_name: match_value,
+            dict_name: match_value,
             'collections': matched,
             'count': len(matched)
         })
@@ -25,7 +26,7 @@ def group_collections(collection_list, group_by, display_name='matched'):
     return group_list
 ```
 
-## Collection Count
+# Collection Counts
 - Total Collections: 27,797 
 - Collections with Enrichment Chains: 3,184 
 - Collections Ready for Publication: 2,358
@@ -45,7 +46,7 @@ print(
 
 ```
 
-## Unique Enrichment Chains
+# Unique Enrichment Chains
 - Unique Enrichment Chains: 133
 - Number of Collections Using the Most Common Enrichment Chain: 407 (~17.3%)
 - Number of Collections Using the 10 Most Common Enrichment Chains: 1,635 (~69.3%)
@@ -77,7 +78,7 @@ print(
 
 ```
 
-## ID Enrichments
+# ID Enrichments
 The vast majority of enrichment chains start with getting an identifier. id_enrichment is defined per [ucldc/avram: library_collection.models.Collection: id_enrichment(self)](https://github.com/ucldc/avram/blob/master/library_collection/models.py#L220)
 
 - Unique ID Enrichments: 14
@@ -128,7 +129,7 @@ print(
 
 ```
 
-## Mappers
+# Mappers
 
 - Unique Mappers: 55
 - Number of Collections Using the Most Common ID Enrichment: 571 (~24%)
