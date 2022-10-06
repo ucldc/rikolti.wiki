@@ -1,57 +1,5 @@
 # Unique Enrichment Chains 
 
-As of May. 6th, 2020, there are 27,422 total collections in the registry, of which only 2,063 collections have enrichment chains *and* have a harvest type that is not equal to None. Across those 2,063 collections, there are 132 unique enrichment chains. 
-
---------------------------------------------
-## Code used: 
-```shell
-python manage.py shell
-```
-```python
-from library_collection.models import Collection
-rich_collection = Collection.objects.exclude(enrichments_item__exact='').exclude(harvest_type__exact='X')
-print(len(rich_collection))
-unique_enrichments = []
-
-while len(rich_collection) > 0:
-	remainder = []
-	matched = []
-	enrichment = rich_collection[0].enrichments_item
-	print(enrichment)
-	for collection in rich_collection:
-	    if collection.enrichments_item == enrichment:
-	        matched.append(collection)
-	    else:
-	        remainder.append(collection)
-
-	unique_enrichments.append({'enrichment_string': enrichment, 'collections': matched, 'count': len(matched)})
-	rich_collection = remainder
-
-print(len(unique_enrichments))
-```
-
-# Analyzing by the first, second, and third enrichment chain items
-
-## First Enrichment Chain Item
-
-| First enrichment chain item | Num unique chains | Num collections |
-| --- | --- | --- |
-| /sfpl-marc-id, | 1 | 1 |
-| /ucsb-aleph-marc-id, | 1 | 1 |
-| /csl-marc-id, | 2 | 2 |
-| /dpla_mapper?mapper_type=ucsf_solr, | 2 | 2 |
-| /select-id?prop=identifier, | 2 | 2 |
-| select-oac-id, | 2 | 4 |
-| select-id?prop=id, | 3 | 6 |
-| /select-id?prop=metadata/identifier, | 5 | 6 |
-| /dpla_mapper?mapper_type=ucd_json, | 1 | 8 |
-| /select-id?prop=PID, | 4 | 8 |
-| /select-cmis-atom-id, | 2 | 34 |
-| /select-id?prop=uid, | 4 | 222 |
-| /select-oac-id, | 12 | 604 |
-| /select-id?prop=id, | 91 | 1163 |
-
-The vast majority of enrichment chains start with getting an identifier in one of 12 different ways. There are 10 collections that skip this step: 2 collections (each with their own unique enrichment chain) skip this step and jump straight into `/dpla_mapper?mapper_type=ucsf_solr`, and 8 collections (all using the same unique enrichment chain) skip this step and jump straight into `/dpla_mapper?mapper_type=ucd_json`. 
 
 ## Mappers
 
