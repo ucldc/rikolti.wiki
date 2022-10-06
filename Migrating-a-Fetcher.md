@@ -1,5 +1,9 @@
 # The Fetcher Component
 
+This documentation assumes a functional knowledge of Python, a theoretical understanding of stateless iterators and/or generator functions, a basic understanding of AWS services - particularly AWS Lambda - and boto3 as a mechanism for writing Python that interacts with AWS services. 
+
+To follow the step-by-step guidelines for Migrating a Fetcher, this documentation assumes you have ssh access to the Collection Registry machine, access to the registry role account, and familiarity with running the Django shell. 
+
 ## Requirements
 
 Fetching metadata from a source institutions is the very first thing that must happen before any other harvester activities. The fetcher must hit an institution's API, check that we've gotten a meaningful response, stash the response locally, and increment to get the next page of results. 
@@ -41,7 +45,7 @@ Each AWS Lambda function call should typically retrieve only 1 page of metadata 
 
 > Note: While AWS Lambda functions do time out at 15 minutes, under the hood AWS Lambda keeps instances warm - so we do not see a significant overhead in performance by starting a new lambda function for each page. 
 
-## Fetcher Class
+### Fetcher Class
 
 The `Fetcher` abstract class defines `fetch_page(self)`, which generally enforces the following workflow: 
 1. Building a request
@@ -54,7 +58,7 @@ To this end, the Fetcher abstract class generically handles any errors raised by
 
 > Note: The `Fetcher` is designed to use a `DEBUG` flag to run locally and stash metadata on the local filesystem. If `DEBUG` is False, the metadata fetcher will stash metadata on s3 and will run in AWS. The Fetcher abstract class also generically handles this difference with `fetch_to_local` and `fetch_to_s3`. 
 
-### `__init__(self)`
+#### `__init__(self)`
 It is assumed the `__init__(self)` method will have to be subclassed in order to initialize the fetcher with data specific to a particular fetcher type that is stored in the `payload['harvest_data']` dictionary. For the NuxeoFetcher, a `harvest_data` value of:
 
 ```
@@ -80,20 +84,21 @@ will start a new fetch task at the beginning of the McDaniel collection, while a
 
 will start fetching the documents in the Nuxeo folder Box 13 of the McDaniel collection. You can imagine an OAI `harvest_data` that included, for example, a resumption token. 
 
-### `build_fetch_request(self)`
+#### `build_fetch_request(self)`
 Builds a dictionary of parameters for the call to that institution's API using `requests.get()`. This method should minimally return `{'url': <str>}` but may also include `{'headers': {}, 'params': {}}` or any other options accepted by [requests.get()](https://docs.python-requests.org/en/latest/api/#requests.get). This method takes no arguments - the fetcher's own internal state as set by `__init__` should know enough to produce this fetch request's parameters. 
 
-### `check_page(self, http_resp)`
+#### `check_page(self, http_resp)`
 Checks that the `http_resp` from the institution's API contains metadata records. This method should return a boolean indicating if the page contains records and should be saved. This method should handle, for example, instances where the institutional API returns a 200 status code, but the response contains an error message stating there are no records found. Takes as an argument a [requests.Response](https://docs.python-requests.org/en/latest/api/#requests.Response) object.
 
-### `increment(self, http_resp)`
+#### `increment(self, http_resp)`
 Increments the internal state of the fetcher for fetching the next page. This method has no return value, but instead updates class member variables. Takes as an argument the [requests.Response](https://docs.python-requests.org/en/latest/api/#requests.Response) object from the institutional API call, which often includes either a resumptionToken or page information relevant for producing the next request. This is comparable to the `__next__()` python function. 
 
-### `json(self)`
+#### `json(self)`
 Builds a json serialization of the current internal state of the fetcher to be passed as a payload to the next lambda function. Returns `json.dumps(<dict>)`, or `None` if there are no more pages to fetch. 
 
-# Writing a Fetcher Subclass
+## Writing a Fetcher Subclass
 
+1. Identify a few test collections
 1. Look up the old fetcher in the [existing harvester codebase](https://github.com/ucldc/harvester/tree/master/harvester/fetcher).
 2. Isolate out any fetcher-level mapping that may exist in the old fetcher - track it for the mapper migration. Creating a link like the following: https://github.com/ucldc/harvester/blob/master/harvester/fetcher/oac_fetcher.py#L69-L133 and attaching it to a GitHub issue is a great way to track this.
 3. Determine what's in the collection registry for "harvest endpoint" and "harvest extra data" for collections that use this fetcher.
@@ -101,9 +106,15 @@ Builds a json serialization of the current internal state of the fetcher to be p
 5. Determine a data model for the `harvest_data` dictionary for this source type.
 6. Write `build_fetch_request` method.
 7. Determine that the response looks good and is worth saving. Implement in `check_page` method. 
-8. Write `increment` method.  
+8. Write `increment` method. 
 
-## 1. Find the Fetcher in the Existing Harvester Codebase
+## 1. Identify a few test collections
+
+From the [Collection Registry](https://registry.cdlib.org), under Limit by harvest type, select the fetcher type you're interested in migrating. From the resulting list, identify the Collection ID for a given collection by looking at the URL. For example, the Collection ID for the [William Randolph Hearst, Jr. Photograph Collection](https://registry.cdlib.org/26327/william-randolph-hearst-jr-photograph-collection-t/) is 26327. Select a few IDs from the list and then check `https://calisphere.org/collections/<collection_id>/` to see how many objects are in that collection. 
+
+It's easiest to develop against a smaller collection, but try selecting at least one collection with fewer than 100 objects, one collection with 200-300 objects, and one collection with a few thousand objects. 
+
+## 2. Find the Fetcher in the Existing Harvester Codebase
 
 ### A brief pseudo-stack-trace tour of the existing code: 
 
@@ -142,7 +153,7 @@ A Fetcher's `next()` method frequently calls methods defined in Fetcher subclass
 
 The new fetcher will not perform any of this parsing or preliminary mapping work. The objective of the new fetcher is simply and explicitly to make a request to an external API and, given a valid response, stash the response body in s3. However, much of this parsing and mapping logic will be critical to migrate into the Rikolti mappers, so it's important to not just extract this logic, but also track what has been extracted for later use in migrating the corresponding mapper functions. 
 
-- TODO: should we store response metadata alongside the response body? 
+- TODO: should we store response metadata alongside the response body? Caching?
 
 ## 3. Existing Harvest Endpoint & Extra Data
 
