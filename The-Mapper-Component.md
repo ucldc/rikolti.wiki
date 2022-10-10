@@ -45,33 +45,35 @@ The entry point to the `lambda_function` is `lambda_handler(payload, context)`. 
 }
 ```
 
-## Mapper Software Architecture
+# Mapper Software Architecture
 
 A Rikolti mapper is a conceptual grouping of objects that achieve the objective outlined at the start of this document for a particular collection. The base mapper set is composed of three classes: a `VernacularReader` class, a `Record` class, and a `UCLDCWriter` class. 
 
-A given mapper subclass set is typically composed of just two classes: a `Parser` class, and a `Record` class. The `Parser` should inherit from the `VernacularReader` and specifies a `Record` class as a member variable. 
+A given mapper subclass set is typically composed of just two classes: a `Vernacular` class, and a `Record` class. 
 
 The `lambda_function` enforces the following order of operations and takes as input the collection id, the data source type (currently stored in the registry's enrichment chain as `/dpla_ingestion?mapper_type=<source_type>`), and a page filename: 
 
-1. Select an appropriate source `parser` based on the `<source_type>`.
+1. Select an appropriate source `vernacular` based on the `<source_type>`.
 2. Get the vernacular API response for the page file stored in the `vernacular_metadata/<collection_id>/<page_filename>` path.
-3. Parse the records out of the API response. 
+3. Parse records out of the API response.
 4. Run each record's `.toUCLDC()` method to map the records to the UCLDC data model.
 5. Write the records to a page at `mapped_metadata/<collection_id>/<page_filename>.
 
-### `VernacularReader` and `Parser` subclasses
+## `VernacularReader` and subclasses
 
 The `VernacularReader` defines the methods: `get_local_api_response()`, `get_s3_api_response()`, and `local_path()`. The Vernacular Reader generally knows how to read a vernacular api response - either from the local filesystem (in case DEBUG is set) or from s3. 
 
-`Parser` subclasses must, at a minimum, specify a `parse()` method. The `parse()` method should take a vernacular API response and understand how to parse it into individual metadata records. The `parse()` method should return a list of `Records`. 
+`Vernacular` subclasses must, at a minimum, specify a `parse()` method. The `parse()` method should take a vernacular API response and understand how to parse it into individual metadata records. The `parse()` method should return a list of `Records`. 
 
-### `Record` class and subclasses
+## `Record` class and subclasses
 
 The `Record` base class stores a single metadata record in `self.source_metadata` member variable and defines helper and utility methods - methods which might at a future date constitute the basis for a DSL. Currently, that set is quite small and limited to just `collate_subfield`, but the intention is for it to grow. 
 
 `Record` subclasses must, at a minimum, specify a `to_UCLDC()` method. The `to_UCLDC()` method should understand how to map the source record to the UCLDC data model. The `to_UCLDC()` method should return a dictionary in the UCLDC data model. 
 
-### `UCLDCWriter` class
+> TODO: for ease of migration path, should the Record subclass define a `Record.to_harvester1_fetched_state()` where the "mapping" code that currently exists in the harvester gets moved to? Or is this just too confusing? 
+
+## `UCLDCWriter` class
 
 The `UCLDCWriter` defines the methods: `write_local_mapped_metadata()`, `write_s3_mapped_metadata()`, and `local_path()`. The UCLDC Writer generally knows how to write a page of mapped metadata - either to the local filesystem (in the case DEBUG is set) or from s3. 
 
@@ -86,15 +88,13 @@ The `UCLDCWriter` defines the methods: `write_local_mapped_metadata()`, `write_s
 7. Run tests, analyze test output against enrichment chains for collections using this mapper. 
 
 Notes:
-One issue I see with this process is that we could get the mapper just so for, say, collection 92, but then turn our attention to collection 184 and realize that adjustments are needed to get collection 184 just so. Those adjustments could have impact on the mapper for collection 92, but because the mapping process has already been run for collection 92, we won't notice until we go to re-harvest collection 92. 
+One issue I see with this process is that we could get the mapper just right for, say, collection 92, but then turn our attention to collection 184 and realize that adjustments are needed to get collection 184 just right. Those adjustments could have impact on the mapper for collection 92, but because the mapping process has already been run for collection 92, we won't notice until we go to re-harvest collection 92. 
 
 On the other hand, in order to enforce a rule that all changes to a mapper are run across all collections using a given mapping, that would involve running mappers over potentially hundreds of collections every single time an update is made, and then running integration testing against existing data to ensure that the positive effects of a mapper change have taken, while no new problems have been produced anywhere else. 
 
-
-
 1. Find the preliminary parsing and mapping functions identified from the Migrating a Fetcher process. Identify which of this logic is doing parsing work and which is doing mapping work. 
 
-2. Pull the parsing work into the Parser's `.parse()` method.
+2. Pull the parsing work into the Vernacular's `.parse()` method.
 
 2. Each mapper has its own ID selector function except for `ucd_json`, `ucsf_solr`, `preservica_api` and `usc_oai_dc` - collection using these mappers use 1 of 2 different ID selector functions. Figure out what the ID selector function is for this mapper by searching the collection registry for the mapper type, and looking at the preceding enrichment chain item(s). 
 
