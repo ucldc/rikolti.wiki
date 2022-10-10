@@ -204,4 +204,28 @@ Once this step is complete, you should be able to run your Fetcher to fetch all 
 
 # Deploying the Fetcher
 
+Assumes you have access to our AWS account: `./deploy-version.sh`
+
 # Testing the Fetcher
+
+Currently, testing consists of running the fetcher with `DEBUG=True` set in the environment with a sample collection set and spot checking the results saved locally against manually hitting the API in the browser or via curl. Here's some test data for harvesting Nuxeo collections: https://github.com/ucldc/rikolti/blob/main/metadata-fetcher/test_data/nuxeo_harvests.py. It's pretty easy to create this test data from the registry, or even a local copy of the database:
+
+```python
+from library_collection.models import Collection
+
+# get all nuxeo collections like this
+nuxeo_collections = Collection.objects.filter(harvest_type__exact='NUX')
+# or get specific nuxeo collections like this:
+# nuxeo_collections = Collection.objects.filter(pk__in=[26695, 26098, 26746, 26697, 27694, 27141])
+# other ways to filter a Django model: https://docs.djangoproject.com/en/4.1/ref/models/querysets/#filter
+rikolti_harvest_input = [{
+    'collection_id': nc.id,
+    'harvest_type': "NuxeoFetcher",
+    'write_page': 0,
+    'nuxeo': {
+        'path': nc.url_harvest
+    } for nc in nuxeo_collections]
+# write rikolti_harvest_input to file and scp the file to your local machine
+```
+
+Then you can simply point the [`tests.py`](https://github.com/ucldc/rikolti/blob/main/metadata-fetcher/tests.py) script at your test data and run `python tests.py`
