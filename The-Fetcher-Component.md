@@ -1,6 +1,6 @@
 This documentation assumes a functional knowledge of Python, the requests library, and boto3 as a mechanism for writing python to interact with AWS services. This documentation additionally assumes a theoretical understanding of stateless iterators and/or generator functions and a basic understanding of what the AWS Lambda service does (if not all the particulars). 
 
-To follow the step-by-step guidelines for Migrating a Fetcher, this documentation assumes you have ssh access to the Collection Registry machine, access to the registry role account, and familiarity with running the Django shell. [Todo: are there other assumptions? good list to have for CIC]
+To follow the step-by-step guidelines for Migrating a Fetcher, this documentation assumes you have ssh access to the Collection Registry machine, access to the registry role account, and familiarity with running the Django shell. [TODO: are there other assumptions? good list to have for CIC]
 
 # Requirements
 
