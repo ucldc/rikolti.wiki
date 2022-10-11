@@ -6,10 +6,6 @@ To follow step-by-step guides, this documentation assumes you have ssh access to
 
 Mappers are responsible for converting object metadata from the source metadata model to the UCLDC metadata model. Mappers take as input a page of records described in a given institution's vernacular from the [fetcher](https://github.com/ucldc/rikolti/wiki/Migrating-a-Fetcher), parse individual records out of this response, map these records to the UCLDC metadata model, and write a JSON-line file storing these mapped records. 
 
-## Limitations
-
-While it does generally make sense to have one mapper per collection, that would result in thousands of mappers. Instead, when harvesting data from the same source (for example - Content DM), we'll re-use an existing mapper (for example, the OAI Content DM mapper). Sometimes, tweaks do need to be made to an existing mapper for new data. We do not guarantee that these tweaks do not affect a re-harvest of existing data, but do try to minimize the impact a given tweak would have. If significant changes are needed, then we will create a new mapper (typically a subclass of the closest existing mapper). 
-
 ## Design Principles
 
 ### Clear conceptual mapping
@@ -89,53 +85,43 @@ The `UCLDCWriter` defines the methods: `write_local_mapped_metadata()`, `write_s
 
 # Writing a Mapper
 
-1. Identify parsing and mapping functions previously done in the Fetcher.
-2. Migrate the parsing work to the `Parser`.
-3. Identify the ID selector enrichment chain item. TODO: where does this go exactly?
-4. Find the existing mapper in the dpla-ingestion codebase and analyze it.
-5. Refactor the existing mapper in the dpla-ingestion codebase. 
+1. Identify a few sample collections.
+2. Identify parsing and mapping logic previously accomplished by the Fetcher.
+3. Migrate the parsing work to the `Vernacular`.
+4. Find the existing mapper in the dpla-ingestion codebase.
+5. Analyze the existing mapper - I do this via refactoring the existing mapper in place. 
 6. Migrate the fetcher's mapping work and the mapper's mapping work to the `to_UCLDC()` method. 
-7. Run tests, analyze test output against enrichment chains for collections using this mapper. 
+7. Test against the sample collections before running against all collections. 
 
-Notes:
+Known Limitations:
 One issue I see with this process is that we could get the mapper just right for, say, collection 92, but then turn our attention to collection 184 and realize that adjustments are needed to get collection 184 just right. Those adjustments could have impact on the mapper for collection 92, but because the mapping process has already been run for collection 92, we won't notice until we go to re-harvest collection 92. 
 
 On the other hand, in order to enforce a rule that all changes to a mapper are run across all collections using a given mapping, that would involve running mappers over potentially hundreds of collections every single time an update is made, and then running integration testing against existing data to ensure that the positive effects of a mapper change have taken, while no new problems have been produced anywhere else. 
 
-1. Find the preliminary parsing and mapping functions identified from the Migrating a Fetcher process. Identify which of this logic is doing parsing work and which is doing mapping work. 
+## 1. Identify a few sample collections.
 
-2. Pull the parsing work into the Vernacular's `.parse()` method.
+Like with the fetcher, it is easiest to develop against smaller collections. Try to find one that has fewer than 100 objects, one with 200-300 objects, and one with a few thousand objects. You can use the same collections you built the fetcher against, assuming those collections also all use the same mapper, but this is not always true. There are only 16 fetchers while there are 55 "leaf" mappers (there are even more mappers if you include shared base classes never actually used directly by a collection but used indirectly by many different subclasses). 
 
-2. Each mapper has its own ID selector function except for `ucd_json`, `ucsf_solr`, `preservica_api` and `usc_oai_dc` - collection using these mappers use 1 of 2 different ID selector functions. Figure out what the ID selector function is for this mapper by searching the collection registry for the mapper type, and looking at the preceding enrichment chain item(s). 
+## 2. Identify parsing and mapping logic previously accomplished by the Fetcher.
 
-```python
-# first two enrichment chain list items for ucd_json and ucsf_solr mapper types:
-# note how there is no ID selector function
-['/dpla_mapper?mapper_type=ucsf_solr', '/strip_html']
-['/dpla_mapper?mapper_type=ucd_json', '/strip_html'] 
+Find the preliminary parsing and mapping functions identified from the Migrating a Fetcher process. Identify which of this logic is doing parsing work (typically work that happens at the page level to produce records) and which is doing mapping work (typically at the record level to produce a record). 
 
-# first two enrichment chain list items for preservica_api and usc_oai_dc mapper types:
-# note how there's multiple different ID selector functions (create two mapper types?)
-['/select-id?prop=id', '/dpla_mapper?mapper_type=preservica_api']
-['/select-preservica-id', '/dpla_mapper?mapper_type=preservica_api']
+## 3. Migrate the parsing work into the Vernacular's `.parse()` method.
 
-['/select-id?prop=id', '/dpla_mapper?mapper_type=usc_oai_dc']
-['/select-id?prop=identifier', '/dpla_mapper?mapper_type=usc_oai_dc']
+## 4. Find the existing mapper in the `dpla-ingestion` code base: https://github.com/calisphere-legacy-harvester/dpla-ingestion/tree/ucldc/lib/mappers. 
 
-# first three enrichment chain list items for ucb_bampfa_solr and ucsd_blacklight_dc mapper types:
-# if we roll selector up into the mapper, we need to roll jsonfy-prop up into the mapper too.
-['/select-id?prop=id', '/jsonfy-prop', '/dpla_mapper?mapper_type=ucb_bampfa_solr'], 
-['/select-id?prop=id', '/jsonfy-prop', '/dpla_mapper?mapper_type=ucsd_blacklight_dc'],
-```
+## 5. Analyze the existing mapper to establish what it does. 
 
-Migrate to the Record's `.toUCLDC()` method. 
+I do this by merging the parent mapper down into the child mapper until the mapper we are targeting for migration is inheriting from `object`. I then refactor the mapper we're targeting for migration to be more declarative. Rather than `map_title`, `map_alternative_title`, `map_description` etc (many of these methods have identical implementations), factor out these identical implementations into methods like `direct_mapping(source_property_name, destination_property_name)` or `array_mapping(array_of_source_property_names, destination_property_name)`, etc. 
 
-3. Find the existing mapper in the `dpla-ingestion` code base: https://github.com/calisphere-legacy-harvester/dpla-ingestion/tree/ucldc/lib/mappers
-4. Analyze the mapper to establish everything it does. 
-    5. In the `theoretical` branch, merge the parent mapper down into the child mapper until the target mapper is inheriting from `object`
-    6. Refactor the target mapper to be more declarative. Rather than `map_title`, `map_alternative_title`, `map_description`, etc (many of these methods have identical implementations), factor out these identical implementations into methods like `direct_mapping(source_property_name, destination_property_name)` or `array_mapping(array_of_source_properties, dest_prop)`, etc. 
-7. Start writing the Rikolti mapper - with the analysis and refactoring work, many field mappings are simple `{<dest_prop>: source_metadata.get('<source_prop>')}` and there are only a handful of complex mappings that are more challenging. 
+## 6. Migrate the fetcher's mapping work and the mapper's mapping work into the `to_UCLDC()` method defined on the Record. 
+
+With the analysis and refactoring work, many field mappings are simple `{<dest_prop>: source_metadata.get('<source_prop>')}` and there are only a handful of complex mappings that are more challenging. 
+
+At this point, you should be able to start running the mapper against your sample collections. 
 
 # Deploying the Mapper
 
 # Testing the Mapper
+
+Currently, testing consists of running the mapper with `DEBUG=True` set in the environment with a sample collection set and spot checking the results saved locally against Calisphere. 
