@@ -24,6 +24,8 @@ The fetcher is a stateless iterator inspired by python generators and written in
 3. Given this range of input options, we also assume it will be reasonably trivial to hook a Lambda function into some workflow management system such as AWS Steps, Apache Airflow, etc. 
 
 ## AWS Lambda
+We use a Python3.8 runtime environment on Amazon Linux 2. 
+
 AWS Lambda functions require the author to specify an entry point that takes a payload and a context. The entry point to our AWS Lambda function is [lambda_handler(payload, context)](https://github.com/ucldc/rikolti/blob/main/metadata-fetcher/lambda_function.py#L36). This entry point takes a json payload that generically looks like:
 
 ```python
