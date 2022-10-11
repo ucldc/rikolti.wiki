@@ -108,7 +108,11 @@ Find the preliminary parsing and mapping functions identified from the Migrating
 
 ## 3. Migrate the parsing work into the Vernacular's `.parse()` method.
 
-## 4. Find the existing mapper in the `dpla-ingestion` code base: https://github.com/calisphere-legacy-harvester/dpla-ingestion/tree/ucldc/lib/mappers. 
+This should return an array of records, generally represented as python dictionaries. 
+
+## 4. Find the existing mapper in the `dpla-ingestion` code base. 
+
+https://github.com/calisphere-legacy-harvester/dpla-ingestion/tree/ucldc/lib/mappers. 
 
 ## 5. Analyze the existing mapper to establish what it does. 
 
@@ -121,6 +125,12 @@ With the analysis and refactoring work, many field mappings are simple `{<dest_p
 At this point, you should be able to start running the mapper against your sample collections. 
 
 # Deploying the Mapper
+
+Assumes you have access to our AWS account: `./deploy-version.sh`
+
+## Rebuilding the `lxml` library
+
+See here: https://github.com/ucldc/rikolti/blob/main/metadata-mapper/notes-on-compiling-lxml.sh
 
 # Testing the Mapper
 
