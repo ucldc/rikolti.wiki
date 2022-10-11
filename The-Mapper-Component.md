@@ -1,4 +1,16 @@
-Mappers are responsible for converting object metadata from the source metadata model to the UCLDC metadata model. Mappers take as input the vernacular API response from the [fetcher](https://github.com/ucldc/rikolti/wiki/Migrating-a-Fetcher), parse individual records out of this response, map these records to the UCLDC metadata model, and write a JSON-line file storing these mapped records. 
+This documentation assumes a functional knowledge of Python and boto3. This documentation also assumes a basic understanding of the AWS Lambda service. 
+
+To follow step-by-step guides, this documentation assumes you have ssh access to the Collection Registry, access to the registry role account, and familiarity with running the Django shell. 
+
+# Requirements
+
+Mappers are responsible for converting object metadata from the source metadata model to the UCLDC metadata model. Mappers take as input a page of records described in a given institution's vernacular from the [fetcher](https://github.com/ucldc/rikolti/wiki/Migrating-a-Fetcher), parse individual records out of this response, map these records to the UCLDC metadata model, and write a JSON-line file storing these mapped records. 
+
+## Limitations
+
+While it does generally make sense to have one mapper per collection, that would result in thousands of mappers. Instead, when harvesting data from the same source (for example - Content DM), we'll re-use an existing mapper (for example, the OAI Content DM mapper). Sometimes, tweaks do need to be made to an existing mapper for new data. We do not guarantee that these tweaks do not affect a re-harvest of existing data, but do try to minimize the impact a given tweak would have. If significant changes are needed, then we will create a new mapper (typically a subclass of the closest existing mapper). 
+
+Mappers 
 
 # Mapper Principles:
 
