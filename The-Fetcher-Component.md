@@ -96,7 +96,7 @@ Builds a json serialization of the current internal state of the fetcher to be p
 
 # Writing a Fetcher Subclass
 
-1. Identify a few test collections
+1. Identify a few sample collections
 1. Look up the old fetcher in the [existing harvester codebase](https://github.com/ucldc/harvester/tree/master/harvester/fetcher).
 2. Isolate out any fetcher-level mapping that may exist in the old fetcher - track it for the mapper migration. Creating a link like the following: https://github.com/ucldc/harvester/blob/master/harvester/fetcher/oac_fetcher.py#L69-L133 and attaching it to a GitHub issue is a great way to track this.
 3. Determine what's in the collection registry for "harvest endpoint" and "harvest extra data" for collections that use this fetcher.
@@ -106,7 +106,7 @@ Builds a json serialization of the current internal state of the fetcher to be p
 7. Determine that the response looks good and is worth saving. Implement in `check_page` method. 
 8. Write `increment` method. 
 
-## 1. Identify a few test collections
+## 1. Identify a few sample collections
 
 From the [Collection Registry](https://registry.cdlib.org), under Limit by harvest type, select the fetcher type you're interested in migrating. From the resulting list, identify the Collection ID for a given collection by looking at the URL. For example, the Collection ID for the [William Randolph Hearst, Jr. Photograph Collection](https://registry.cdlib.org/26327/william-randolph-hearst-jr-photograph-collection-t/) is 26327. Select a few IDs from the list and then check `https://calisphere.org/collections/<collection_id>/` to see how many objects are in that collection. 
 
