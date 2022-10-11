@@ -128,9 +128,7 @@ print(
 | /select-preservica-id | 18 | <ul><li>/select-preservica-id: 18</li></ul> |
 | /replace_regex | 17 | <ul><li>/replace_regex?prop=sourceResource%2Fpublisher&regex=%5C%24%5CS&new=--: 10</li><li>/replace_regex?prop=sourceResource%2Fsubject&regex=%5C%24%5CS&new=--: 3</li><li>/replace_regex?prop=sourceResource%2Fcontributor&regex=%5C%24%5CS&new=--: 3</li><li>/replace_regex?prop=sourceResource%2Fcreator&regex=%5C%24%5CS&new=--: 1</li></ul> |
 | /replace_substring | 16 | <ul><li>/replace_substring?prop=sourceResource%2Fsubject&old=%5Blcsh%5D&new=: 2</li><li>/replace_substring?prop=sourceResource%2Fsubject&old=%5Blcna%5D&new=: 1</li><li>/replace_substring?prop=sourceResource%2Fsubject&old=%5Baacr2%5D&new=: 1</li><li>/replace_substring?prop=sourceResource%2Ftitle&old=%5Bgraphic%5D&new=: 3</li><li>/replace_substring?prop=sourceResource%2Ftitle&old=%5Bgraphic&new=: 3</li><li>/replace_substring?prop=sourceResource%2Ftitle&old=graphic%5D&new=: 3</li><li>/replace_substring?prop=sourceResource%2Ftitle&old=%5Bgraphic%5B&new=: 3</li></ul> |
-| /validate_mapv3
- | 13 | <ul><li>/validate_mapv3
-: 13</li></ul> |
+| /validate_mapv3 | 13 | <ul><li>/validate_mapv3: 13</li></ul> |
 | /unset_prop | 11 | <ul><li>/unset_prop?prop=sourceResource%2Fspatial,: 1</li><li>/unset_prop?prop=sourceResource%2Fprovenance: 10</li></ul> |
 | select-id | 6 | <ul><li>select-id?prop=id: 6</li></ul> |
 | select-oac-id | 4 | <ul><li>select-oac-id: 4</li></ul> |
