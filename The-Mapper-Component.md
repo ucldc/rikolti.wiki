@@ -10,7 +10,7 @@ Mappers are responsible for converting object metadata from the source metadata 
 
 While it does generally make sense to have one mapper per collection, that would result in thousands of mappers. Instead, when harvesting data from the same source (for example - Content DM), we'll re-use an existing mapper (for example, the OAI Content DM mapper). Sometimes, tweaks do need to be made to an existing mapper for new data. We do not guarantee that these tweaks do not affect a re-harvest of existing data, but do try to minimize the impact a given tweak would have. If significant changes are needed, then we will create a new mapper (typically a subclass of the closest existing mapper). 
 
-## Design Principles:
+## Design Principles
 
 ### Clear conceptual mapping
 We would love to make a domain specific language (DSL) at some point with a front-end interface for librarians to tweak their own mappings. In the meantime, the more clarity we can offer on a "data stack trace", the better we are able to understand why a particular piece of data ended up where, and the more quickly we are able to offer adjustments to the data mapping for contributors.
