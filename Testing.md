@@ -1,5 +1,3 @@
-Things to Test For
-
 # Test that the metadata-fetcher runs (unit tests): 
 - metadata-fetcher should save an API response if it gets one
 - metadata-fetcher should communicate an error message and move on to the next page (if possible) if it's unable to get an API response
