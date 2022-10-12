@@ -96,6 +96,28 @@ Increments the internal state of the fetcher for fetching the next page. This me
 ### `json(self)`
 Builds a json serialization of the current internal state of the fetcher to be passed as a payload to the next lambda function. Returns `json.dumps(<dict>)`, or `None` if there are no more pages to fetch. 
 
+## Running a Fetcher
+
+You can run a fetcher in a variety of ways:
+
+1. Run the fetcher in a local environment from the command line with DEBUG=True for one collection:
+`python lambda_function.py '{"collection_id": 26695, "harvest_type": "NuxeoFetcher", "write_page": 0, "nuxeo": {"path": "/asset-library/UCI/SCA_UniversityArchives/Publications/Anthill/"}}'` 
+
+2. Run the fetcher in a local environment from the command line with DEBUG=True for multiple collections:
+- Add your test collections to a file in the `test_data` folder
+- Modify `metadata-fetcher/tests.py` to import that test data
+`python tests.py`
+
+3. Run the fetcher from your local environment on Lambda:
+- Get AWS permissions locally however you do that (profile, env variables, sts, etc)
+- aws lambda
+TODO: add full command here
+
+4. Run the fetcher from the AWS console:
+- Login to the AWS console, navigate to Lambda
+- Create new "test data" and add your Lambda input
+- Click "test"
+
 # Writing a Fetcher Subclass
 
 1. Identify a few sample collections
