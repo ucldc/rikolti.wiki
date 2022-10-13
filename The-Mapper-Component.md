@@ -77,6 +77,8 @@ The `VernacularReader` defines the methods: `get_local_api_response()`, `get_s3_
 
 The `Record` base class stores a single metadata record in `self.source_metadata` member variable and defines helper and utility methods - methods which might at a future date constitute the basis for a DSL. Currently, that set is quite small and limited to just `collate_subfield`, but the intention is for it to grow. 
 
+`Record.__init__(col_id, record)` takes the collection id and a metadata record as it is parsed from the API response and stashes both in self.collection_id and self.metadata_record for later use. 
+
 `Record` subclasses must, at a minimum, specify a `to_UCLDC()` method. The `to_UCLDC()` method should understand how to map the source record to the UCLDC data model. The `to_UCLDC()` method should return a dictionary in the UCLDC data model. 
 
 > TODO: for ease of migration path, should the Record subclass define a `Record.to_harvester1_fetched_state()` where the "mapping" code that currently exists in the harvester gets moved to? Or is this just too confusing? 
