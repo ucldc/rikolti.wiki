@@ -97,7 +97,7 @@ Increments the internal state of the fetcher for fetching the next page. This me
 ### `json(self)`
 Builds a json serialization of the current internal state of the fetcher to be passed as a payload to the next lambda function. Returns `json.dumps(<dict>)`, or `None` if there are no more pages to fetch. 
 
-## Running a Fetcher
+# Running a Fetcher
 
 You can run a fetcher in a variety of ways:
 

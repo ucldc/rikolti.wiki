@@ -32,6 +32,8 @@ Our mappers run on AWS Lambda. This serverless solution allows us to run mappers
 
 Unlike the fetchers, mappers can be run in parallel - we don't have to wait on a resumption token from an external API. The `lambda_shepherd` is an AWS Lambda function that gets a list of all pages of vernacular API responses (typically a response containing a set of 100 records or fewer) for a given collection and starts a `lambda_function` for each page. The `lambda_function` maps a single page of records.
 
+> TODO: rename lambda_shepherd and lambda_function for mapper & fetcher to be more...descriptive? 
+
 AWS Lambda functions require an entry point that takes a payload and a context. The entry point to the `lambda_shepherd` is `lambda_handler(payload, context)`. This entry point takes a JSON payload that generally looks like: 
 
 ```
@@ -75,6 +77,8 @@ The `VernacularReader` defines the methods: `get_local_api_response()`, `get_s3_
 
 The `Record` base class stores a single metadata record in `self.source_metadata` member variable and defines helper and utility methods - methods which might at a future date constitute the basis for a DSL. Currently, that set is quite small and limited to just `collate_subfield`, but the intention is for it to grow. 
 
+`Record.__init__(col_id, record)` takes the collection id and a metadata record as it is parsed from the API response and stashes both in self.collection_id and self.metadata_record for later use. 
+
 `Record` subclasses must, at a minimum, specify a `to_UCLDC()` method. The `to_UCLDC()` method should understand how to map the source record to the UCLDC data model. The `to_UCLDC()` method should return a dictionary in the UCLDC data model. 
 
 > TODO: for ease of migration path, should the Record subclass define a `Record.to_harvester1_fetched_state()` where the "mapping" code that currently exists in the harvester gets moved to? Or is this just too confusing? 
@@ -82,6 +86,26 @@ The `Record` base class stores a single metadata record in `self.source_metadata
 ## `UCLDCWriter` class
 
 The `UCLDCWriter` defines the methods: `write_local_mapped_metadata()`, `write_s3_mapped_metadata()`, and `local_path()`. The UCLDC Writer generally knows how to write a page of mapped metadata - either to the local filesystem (in the case DEBUG is set) or from s3. 
+
+# Running a Mapper
+
+You can run a mapper in a variety of ways:
+
+1. Run the mapper in a local environment from the command line with DEBUG=True for one collection: python lambda_shepher.py '{"collection_id": 26695, "mapper_type": "NuxeoMapper"}'
+
+2. Run the mapper in a local environment from the command line with DEBUG=True for multiple collections:
+- Add your test collections to a file in the test_data folder
+- Modify metadata-mapper/tests.py to import that test data, then run `python tests.py`
+
+TODO - not currently deployed yet, need to create this Lambda function
+3. Run the fetcher from your local environment on Lambda:
+- Get AWS permissions locally however you do that (profile, env variables, sts, etc)
+- aws lambda TODO: add full command here
+
+4. Run the fetcher from the AWS console:
+- Login to the AWS console, navigate to Lambda, select the metadata mapper function
+- Create new "test data" and add your Lambda input
+- Click "test"
 
 # Writing a Mapper
 
