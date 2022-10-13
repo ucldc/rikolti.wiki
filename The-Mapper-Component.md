@@ -83,6 +83,26 @@ The `Record` base class stores a single metadata record in `self.source_metadata
 
 The `UCLDCWriter` defines the methods: `write_local_mapped_metadata()`, `write_s3_mapped_metadata()`, and `local_path()`. The UCLDC Writer generally knows how to write a page of mapped metadata - either to the local filesystem (in the case DEBUG is set) or from s3. 
 
+# Running a Mapper
+
+You can run a mapper in a variety of ways:
+
+1. Run the mapper in a local environment from the command line with DEBUG=True for one collection: python lambda_shepher.py '{"collection_id": 26695, "mapper_type": "NuxeoMapper"}'
+
+2. Run the mapper in a local environment from the command line with DEBUG=True for multiple collections:
+- Add your test collections to a file in the test_data folder
+- Modify metadata-mapper/tests.py to import that test data, then run `python tests.py`
+
+TODO - not currently deployed yet, need to create this Lambda function
+3. Run the fetcher from your local environment on Lambda:
+- Get AWS permissions locally however you do that (profile, env variables, sts, etc)
+- aws lambda TODO: add full command here
+
+4. Run the fetcher from the AWS console:
+- Login to the AWS console, navigate to Lambda, select the metadata mapper function
+- Create new "test data" and add your Lambda input
+- Click "test"
+
 # Writing a Mapper
 
 1. Identify a few sample collections.
