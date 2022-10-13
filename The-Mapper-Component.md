@@ -32,6 +32,8 @@ Our mappers run on AWS Lambda. This serverless solution allows us to run mappers
 
 Unlike the fetchers, mappers can be run in parallel - we don't have to wait on a resumption token from an external API. The `lambda_shepherd` is an AWS Lambda function that gets a list of all pages of vernacular API responses (typically a response containing a set of 100 records or fewer) for a given collection and starts a `lambda_function` for each page. The `lambda_function` maps a single page of records.
 
+> TODO: rename lambda_shepherd and lambda_function for mapper & fetcher to be more...descriptive? 
+
 AWS Lambda functions require an entry point that takes a payload and a context. The entry point to the `lambda_shepherd` is `lambda_handler(payload, context)`. This entry point takes a JSON payload that generally looks like: 
 
 ```
