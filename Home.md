@@ -11,16 +11,16 @@ The Rikolti system is designed to be modular and fast, using current, well-suppo
 Rikolti also investigates new features that speak to specific needs identified by Calisphere’s contributors, such as full-text indexing of the text appearing in object content files (e.g., PDFs).
 ## Tech/framework (to be) used
 Proposed Rikolti structure:
-![Proposed Rikolti structure](https://s3.amazonaws.com/cdn.freshdesk.com/data/helpdesk/attachments/production/9122802270/original/nRdsIoFKk8WoHhQJEZrYp6fa0wxns7qYuw.png?1613605985)
+![Proposed Rikolti structure](https://s3.amazonaws.com/cdn.freshdesk.com/data/helpdesk/attachments/production/9170881507/original/oAmKcPIrFZz8akSiA7neIor-csdyqMIRNQ.png?1666029641)
 The proposed Rikolti design identifies the following technology:
-* **Sever-less solutions**: AWS Lambda runs quick small jobs (i.e., perfect for building small, modular components like thumbnail generation and metadata fetching). AWS Glue is a serverless solution for running Apache Spark, a processing engine designed to quickly process big data.
+* **Sever-less solutions**: AWS Lambda runs quick small jobs (i.e., perfect for building small, modular components like thumbnail generation and metadata fetching).
 * **Data storage**: AWS Simple Storage Service (s3) will store harvest data.
 
 The green components in the diagram above have been prototyped:
 
 * **Metadata fetcher**: Uses AWS Lambda to fetch the vernacular metadata & content files. The fetcher on our current harvesting stack is written in python2; will be updated to python3.
 * **Full-text indexing**: Uses AWS Textract to index the text within content files, such as PDFs. 
-* **Metadata transformation**: Uses AWS Glue and Apache Spark to conduct ETL (extract, transform, load) processes to homogenize all of the different metadata that comes from our hundreds of sources; reads and writes output to s3.
+* **Metadata transformation**: Uses Python running in AWS Lambda to conduct ETL (extract, transform, load) processes to homogenize all of the different metadata that comes from our hundreds of sources; reads and writes output to s3.
 * **Search index**: ElasticSearch (likely deployed through the AWS ElasticSearch service) to power the Calisphere search function.
 ## Development plan
 Rikolti development is organized around quarterly milestones. In a nutshell, the goal for 2021 is to harvest a number of collections through to the Calisphere front-end using the Rikolti stack, while demonstrating that old and new systems can be run in parallel.
