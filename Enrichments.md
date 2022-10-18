@@ -97,7 +97,7 @@ print(
 
 | Enrichment Function | Usage Count | Parameterized Usage Count |
 | --- | --- | --- |
-| /required-values-from-collection-registry | 6711 | <ul><li>/required-values-from-collection-registry?field=rights&mode=fill: 2308</li><li>/required-values-from-collection-registry?field=type&mode=fill: 1961</li><li>/required-values-from-collection-registry?field=title&mode=fill: 2035</li><li>/required-values-from-collection-registry?field=type&mode=overwrite: 373</li><li>/required-values-from-collection-registry?field=rights&mode=overwrite: 34</li></ul> |
+| /required-values-from-collection-registry | 6713 | <ul><li>/required-values-from-collection-registry?field=rights&mode=fill: 2310</li><li>/required-values-from-collection-registry?field=type&mode=fill: 1961</li><li>/required-values-from-collection-registry?field=title&mode=fill: 2035</li><li>/required-values-from-collection-registry?field=type&mode=overwrite: 373</li><li>/required-values-from-collection-registry?field=rights&mode=overwrite: 34</li></ul> |
 | /shred | 5146 | <ul><li>/shred?prop=sourceResource%2Fspatial&delim=--: 2078</li><li>/shred?prop=sourceResource%2Fsubject%2Fname: 1021</li><li>/shred?prop=sourceResource%2Fcreator: 1021</li><li>/shred?prop=sourceResource%2Ftype: 1021</li><li>/shred?prop=sourceResource%2Fdescription&delim=%3Cbr%3E: 5</li></ul> |
 | /copy_prop | 4161 | <ul><li>/copy_prop?prop=sourceResource%2Fpublisher&to_prop=dataProvider: 675</li><li>/copy_prop?prop=provider%2Fname&to_prop=dataProvider&skip_if_exists=True: 1000</li><li>/copy_prop?prop=originalRecord%2Fcollection&to_prop=dataProvider: 1105</li><li>/copy_prop?prop=provider%2Fname&to_prop=dataProvider&skip_if_exists=true: 440</li><li>/copy_prop?prop=sourceResource%4Fpublisher&to_prop=dataProvider: 293</li><li>/copy_prop?prop=provider%2Fname&to_prop=dataProvider: 86</li><li>/copy_prop?prop=provider%2Fname&to_prop=dataProvider&no_overwrite=True: 549</li><li>/copy_prop?prop=sourceResource%2Fspatial&to_prop=sourceResource%2Ftemporal&skip_if_exists=true: 1</li><li>/copy_prop?prop=sourceResource%2Fdescription&to_prop=sourceResource%2Ftitle: 1</li><li>/copy_prop?prop=originalRecord%2Ftype&to_prop=sourceResource%2Fformat: 11</li></ul> |
 | /move_date_values | 4158 | <ul><li>/move_date_values?prop=sourceResource%2Fsubject: 2079</li><li>/move_date_values?prop=sourceResource%2Fspatial: 2079</li></ul> |
@@ -106,8 +106,7 @@ print(
 | /enrich_date | 3288 | <ul><li>/enrich_date: 2335</li><li>/enrich_date?prop=sourceResource%2Fdate: 953</li></ul> |
 | /enrich_earliest_date | 2355 | <ul><li>/enrich_earliest_date: 2355</li></ul> |
 | /validate_mapv3 | 2343 | <ul><li>/validate_mapv3: 2343</li></ul> |
-| /filter_fields | 2333 | <ul><li>/filter_fields?keys=sourceResource: 2331</li><li>/filter_fields?keys=sourceResource,
-/required-values-from-collection-registry?field=rights&mode=fill: 2</li></ul> |
+| /filter_fields | 2333 | <ul><li>/filter_fields?keys=sourceResource: 2333</li></ul> |
 | /set-ucldc-dataprovider | 2333 | <ul><li>/set-ucldc-dataprovider: 2333</li></ul> |
 | /dedupe-sourceresource | 2333 | <ul><li>/dedupe-sourceresource: 2333</li></ul> |
 | /enrich-type | 2081 | <ul><li>/enrich-type: 2081</li></ul> |
