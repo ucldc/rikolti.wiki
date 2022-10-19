@@ -4,7 +4,7 @@ To follow step-by-step guides, this documentation assumes you have ssh access to
 
 # Requirements
 
-Mappers are responsible for converting object metadata from the source metadata model to the UCLDC metadata model. Mappers take as input a page of records described in a given institution's vernacular from the [fetcher](https://github.com/ucldc/rikolti/wiki/Migrating-a-Fetcher), parse individual records out of this response, map these records to the UCLDC metadata model, and write a JSON-line file storing these mapped records. 
+Mappers are responsible for converting object metadata from the source metadata model to the UCLDC metadata model. Mappers take as input a page of records described in a given institution's vernacular from the [fetcher](https://github.com/ucldc/rikolti/wiki/Migrating-a-Fetcher), parse individual records out of this response, map these records to the UCLDC metadata model, and write a json file storing these mapped records. *NOTE: the code currently creates a json file for each page. Do we want to create a jsonl file instead?*
 
 ## Design Principles
 
@@ -65,7 +65,7 @@ The `lambda_function` enforces the following order of operations and takes as in
 2. Get the vernacular API response for the page file stored in the `vernacular_metadata/<collection_id>/<page_filename>` path.
 3. Parse records out of the API response.
 4. Run each record's `.toUCLDC()` method to map the records to the UCLDC data model.
-5. Write the records to a page at `mapped_metadata/<collection_id>/<page_filename>.
+5. Write the records to a page at `mapped_metadata/<collection_id>/<page_filename>`.
 
 ## `VernacularReader` and subclasses
 
@@ -77,7 +77,7 @@ The `VernacularReader` defines the methods: `get_local_api_response()`, `get_s3_
 
 The `Record` base class stores a single metadata record in `self.source_metadata` member variable and defines helper and utility methods - methods which might at a future date constitute the basis for a DSL. Currently, that set is quite small and limited to just `collate_subfield`, but the intention is for it to grow. 
 
-`Record.__init__(col_id, record)` takes the collection id and a metadata record as it is parsed from the API response and stashes both in self.collection_id and self.metadata_record for later use. 
+`Record.__init__(col_id, record)` takes the collection id and a metadata record as it is parsed from the API response and stashes both in `self.collection_id` and `self.metadata_record` for later use.
 
 `Record` subclasses must, at a minimum, specify a `to_UCLDC()` method. The `to_UCLDC()` method should understand how to map the source record to the UCLDC data model. The `to_UCLDC()` method should return a dictionary in the UCLDC data model. 
 
@@ -91,14 +91,13 @@ The `UCLDCWriter` defines the methods: `write_local_mapped_metadata()`, `write_s
 
 You can run a mapper in a variety of ways:
 
-1. Run the mapper in a local environment from the command line with DEBUG=True for one collection: python lambda_shepher.py '{"collection_id": 26695, "mapper_type": "NuxeoMapper"}'
+1. Run the mapper in a local environment from the command line with DEBUG=True for one collection: `python lambda_shepherd.py '{"collection_id": 26695, "mapper_type": "NuxeoMapper"}'`
 
 2. Run the mapper in a local environment from the command line with DEBUG=True for multiple collections:
 - Add your test collections to a file in the test_data folder
 - Modify metadata-mapper/tests.py to import that test data, then run `python tests.py`
 
-TODO - not currently deployed yet, need to create this Lambda function
-3. Run the fetcher from your local environment on Lambda:
+3. Run the fetcher from your local environment on Lambda (TODO - not currently deployed yet, need to create this Lambda function):
 - Get AWS permissions locally however you do that (profile, env variables, sts, etc)
 - aws lambda TODO: add full command here
 
@@ -126,6 +125,16 @@ On the other hand, in order to enforce a rule that all changes to a mapper are r
 
 Like with the fetcher, it is easiest to develop against smaller collections. Try to find one that has fewer than 100 objects, one with 200-300 objects, and one with a few thousand objects. You can use the same collections you built the fetcher against, assuming those collections also all use the same mapper, but this is not always true. There are only 16 fetchers while there are 55 "leaf" mappers (there are even more mappers if you include shared base classes never actually used directly by a collection but used indirectly by many different subclasses). 
 
+To programmatically identify the collections which use a certain mapper, ssh to registry and from the `/apps/registry/code/avram` folder run `python manage.py shell`. Then run (replacing `islandora_oai_dc` with the mapper name):
+
+```
+from library_collection.models import Collection
+qs = Collection.objects.filter(enrichments_item__contains='islandora_oai_dc')
+for c in qs:
+    print(c.pk, c.harvest_type, c.name)
+```
+This will print the collection ID, harvest type, and name of all collections using the given mapper.
+
 ## 2. Identify parsing and mapping logic previously accomplished by the Fetcher.
 
 Find the preliminary parsing and mapping functions identified from the Migrating a Fetcher process. Identify which of this logic is doing parsing work (typically work that happens at the page level to produce records) and which is doing mapping work (typically at the record level to produce a record). 
@@ -136,7 +145,9 @@ This should return an array of records, generally represented as python dictiona
 
 ## 4. Find the existing mapper in the `dpla-ingestion` code base. 
 
-https://github.com/calisphere-legacy-harvester/dpla-ingestion/tree/ucldc/lib/mappers. 
+The existing mapper code lives here: https://github.com/calisphere-legacy-harvester/dpla-ingestion/tree/ucldc/lib/mappers.
+
+Mapper name to class relationship is established here: https://github.com/calisphere-legacy-harvester/dpla-ingestion/blob/ucldc/lib/create_mapper.py
 
 ## 5. Analyze the existing mapper to establish what it does. 
 
