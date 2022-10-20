@@ -18,7 +18,7 @@ There are 41 enrichment functions, listed here with the number of times they are
 - [ ] '/enrich-format': 2080,
 - [ ] '/set_prop': 2080,
 - [ ] '/enrich_language': 2079,
-- [ ] '/cleanup_value': 2076,
+- [x] '/cleanup_value': 2076,
 - [ ] '/select-id': 1720,
 - [x] '/strip_html': 1660,
 - [x] '/set_context': 994,
