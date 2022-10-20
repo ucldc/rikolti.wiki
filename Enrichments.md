@@ -32,7 +32,7 @@ There are 41 enrichment functions, listed here with the number of times they are
 - [ ] '/replace_substring': 16,
 - [ ] '/validate_mapv3\r\n': 13,
 - [ ] '/unset_prop': 11,
-- [ ] 'select-id': 6,
+- [x] 'select-id': 6,
 - [ ] 'select-oac-id': 4,
 - [ ] '/geocode': 2,
 - [ ] '/csl-marc-id': 2,
