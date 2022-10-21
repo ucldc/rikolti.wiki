@@ -10,7 +10,7 @@ There are 41 enrichment functions, listed here with the number of times they are
 - [ ] ~~'/dpla_mapper': 2358,~~
 - [ ] '/enrich_earliest_date': 2355,
 - [ ] '/validate_mapv3': 2343,
-- [ ] '/filter_fields': 2333,
+- [x] '/filter_fields': 2333,
 - [x] '/set-ucldc-dataprovider': 2333,
 - [ ] '/dedupe-sourceresource': 2333,
 - [ ] '/enrich-type': 2081,
