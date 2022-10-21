@@ -1,6 +1,6 @@
 ## Limitation of 10k results set
 
-As explained [in the official documentation](https://www.elastic.co/guide/en/elasticsearch/reference/current/paginate-search-results.html), ElasticSearch will not allow you to page through more than 10,000 result hits using the `GET /_search` API endpoint combined with the `from` and `size` parameters. This is the method that one uses when doing "ordinary" queries that have results of < 10k.
+As explained [in the official documentation](https://www.elastic.co/guide/en/elasticsearch/reference/current/paginate-search-results.html), ElasticSearch will by default not allow you to page through more than 10,000 result hits using the `GET /_search` API endpoint combined with the `from` and `size` parameters. This is the method that one uses when doing "ordinary" queries that have results of < 10k.
 
 ## Using search_after with PIT for deep querying
 
