@@ -12,7 +12,7 @@ There are 41 enrichment functions, listed here with the number of times they are
 - [ ] '/validate_mapv3': 2343,
 - [x] '/filter_fields': 2333,
 - [x] '/set-ucldc-dataprovider': 2333,
-- [ ] '/dedupe-sourceresource': 2333,
+- [x] '/dedupe-sourceresource': 2333,
 - [ ] '/enrich-type': 2081,
 - [ ] '/enrich-subject': 2080,
 - [ ] '/enrich-format': 2080,
