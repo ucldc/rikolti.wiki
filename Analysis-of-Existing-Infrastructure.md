@@ -223,20 +223,17 @@ print(
 This section last updated Oct 21 2022
 
 ### List of Mapper Types and associated fetcher types:
-
 | Mapper Type | Fetcher Types |
 | --- | --- |
-| None | ['X', '', 'NUX', 'OAC', 'OAI'] |
-| /dpla_mapper?mapper_type=oac_dc | ['OAC', 'X', 'OAI'] |
+| /dpla_mapper?mapper_type=oac_dc | ['OAC'] |
 | /dpla_mapper?mapper_type=ucd_json | ['UCD'] |
-| /dpla_mapper?mapper_type=dublin_core | ['X'] |
-| /dpla_mapper?mapper_type=ucldc_nuxeo | ['NUX', 'X'] |
+| /dpla_mapper?mapper_type=ucldc_nuxeo | ['NUX'] |
 | /dpla_mapper?mapper_type=ucsb_aleph_marc | ['ALX'] |
 | /dpla_mapper?mapper_type=ucb_tind_marc | ['OAI'] |
 | /dpla_mapper?mapper_type=ucsc_oai_dpla | ['OAI'] |
 | /dpla_mapper?mapper_type=ucsd_blacklight_dc | ['SLR'] |
 | /dpla_mapper?mapper_type=csa_omeka | ['OAI'] |
-| /dpla_mapper?mapper_type=ucla_solr_dc | ['SLR', 'X'] |
+| /dpla_mapper?mapper_type=ucla_solr_dc | ['SLR'] |
 | /dpla_mapper?mapper_type=oac_dc_suppress_publisher | ['OAC'] |
 | /dpla_mapper?mapper_type=quartex_oai | ['OAI'] |
 | /dpla_mapper?mapper_type=sjsu_islandora | ['OAI'] |
@@ -245,7 +242,6 @@ This section last updated Oct 21 2022
 | /dpla_mapper?mapper_type=contentdm_oai_dc | ['OAI'] |
 | /dpla_mapper?mapper_type=cmis_atom | ['PRE'] |
 | /dpla_mapper?mapper_type=black_gold_oai | ['OAI'] |
-| /dpla_mapper?mapper_type=omeka_santa_clara | ['OAI'] |
 | /dpla_mapper?mapper_type=calpoly_oai_dc | ['OAI'] |
 | /dpla_mapper?mapper_type=csu_sac_oai_dc | ['OAI'] |
 | /dpla_mapper?mapper_type=csudh_contentdm_oai_dc | ['OAI'] |
@@ -257,9 +253,8 @@ This section last updated Oct 21 2022
 | /dpla_mapper?mapper_type=ucsf_solr | ['SFX'] |
 | /dpla_mapper?mapper_type=cavpp_islandora | ['OAI'] |
 | /dpla_mapper?mapper_type=up_oai_dc | ['OAI'] |
-| /dpla_mapper?mapper_type=chapman_oai_dc | ['OAI', 'X'] |
+| /dpla_mapper?mapper_type=chapman_oai_dc | ['OAI'] |
 | /dpla_mapper?mapper_type=preservica_api | ['PRA'] |
-| /dpla_mapper?mapper_type=califa_oai_dc | ['OAI'] |
 | /dpla_mapper?mapper_type=csl_marc | ['MRC'] |
 | /dpla_mapper?mapper_type=contentdm_oai_dc_get_sound_thumbs | ['OAI'] |
 | /dpla_mapper?mapper_type=pspl_oai_dc | ['OAI'] |
@@ -267,7 +262,6 @@ This section last updated Oct 21 2022
 | /dpla_mapper?mapper_type=chico_oai_dc | ['OAI'] |
 | /dpla_mapper?mapper_type=ucb_bampfa_solr | ['UCB'] |
 | /dpla_mapper?mapper_type=islandora_oai_dc | ['OAI'] |
-| /dpla_mapper?mapper_type=flickr_api | ['FLK'] |
 | /dpla_mapper?mapper_type=youtube_video_snippet | ['YTB'] |
 | /dpla_mapper?mapper_type=csuci_mets | ['OAI'] |
 | /dpla_mapper?mapper_type=pastperfect_xml | ['XML'] |
@@ -276,19 +270,20 @@ This section last updated Oct 21 2022
 | /dpla_mapper?mapper_type=yosemite_oai_dc | ['OAI'] |
 | /dpla_mapper?mapper_type=emuseum_xml | ['EMS'] |
 | /dpla_mapper?mapper_type=csu_dspace_mets | ['OAI'] |
+| /dpla_mapper?mapper_type=flickr_api | ['FLK'] |
 | /dpla_mapper?mapper_type=sierramadre_marc | ['MRC'] |
 | /dpla_mapper?mapper_type=burbank_islandora | ['OAI'] |
 | /dpla_mapper?mapper_type=omeka_nothumb | ['OAI'] |
 | /dpla_mapper?mapper_type=sanjose_pastperfect | ['XML'] |
 | /dpla_mapper?mapper_type=tv_academy_oai_dc | ['OAI'] |
-| /dpla_mapper?mapper_type=ucb_tind_oai | ['OAI'] |
 | /dpla_mapper?mapper_type=flickr_sdasm | ['FLK'] |
 | /dpla_mapper?mapper_type=flickr_sppl | ['FLK'] |
 | /dpla_mapper?mapper_type=internet_archive | ['IAR'] |
 | /dpla_mapper?mapper_type=arck_oai | ['OAI'] |
 
 ```
-unique_mappers = group_collections(Collection.objects.all(), lambda c: c.mapper_type)
+rich_collections = Collection.published.all()
+unique_mappers = group_collections(rich_collections, lambda c: c.mapper_type)
 
 fetcher_types = {}
 for m in unique_mappers:
