@@ -129,7 +129,7 @@ To programmatically identify the collections which use a certain mapper, ssh to 
 
 ```
 from library_collection.models import Collection
-qs = Collection.objects.filter(enrichments_item__contains='islandora_oai_dc')
+qs = Collection.published.filter(enrichments_item__contains='islandora_oai_dc')
 for c in qs:
     print(c.pk, c.harvest_type, c.name)
 ```
