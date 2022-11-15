@@ -33,7 +33,7 @@ We will utilize a spreadsheet-based report, providing a summary of the old vs. n
 
 **All new mapper code should seek to pass the following tests, before undergoing code review by CDL. If this is proving unreasonably challenging, code contributors should notify CDL developers for consultation:**
 
-1) **We require 100% fidelity** in mapper outputs for the following Calisphere metadata schema elements, in terms of the format of the alphanumeric value or text string, and cases where the data is repeated (e.g., multiple identifiers). If there is no existing or relevant mappable data in the source record, the new mapper should output the metadata field only (with an empty data value).
+1) **We require 100% fidelity** in mapper outputs for the following Calisphere metadata schema elements, in terms of the format of the alphanumeric value or text string, and cases where the data is repeated (e.g., multiple identifiers). If there is no existing or relevant mappable data in the source record, the new mapper should output the metadata field only (with an empty data value):
 
 * **id:** String. Not required. This metadata field is strictly reserved for ARK identifiers, in the following format: ark:/#####/######
 * **identifier:** Array of strings. Not required. 
