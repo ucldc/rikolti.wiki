@@ -57,30 +57,30 @@ We will utilize a spreadsheet-based report, providing a summary of the old vs. n
 ### 2) Additional metadata
 **We are aiming for 100% fidelity** in mapper outputs for the following additional Calisphere metadata schema elements, in terms of the format of the alphanumeric value or text string, and cases where the data is repeated (e.g., multiple identifiers). If there is no existing or relevant mappable data in the source record, the new mapper should output the metadata field only (with an empty data value): 
 
-* alternative_title
-* contributor
-* coverage
-* creator
-* date
-* description
-* extent
-* format
-* genre
-* language
-* location
-* provenance
-* publisher
-* relation
-* rights_holder
-* rights_note
-* rights_date
-* source
-* spatial
-* subject
-* temporal
-* transcription
+* **alternative_title**
+* **contributor**
+* **coverage**
+* **creator**
+* **date**
+* **description**
+* **extent**
+* **format**
+* **genre**
+* **language**
+* **location**
+* **provenance**
+* **publisher**
+* **relation**
+* **rights_holder**
+* **rights_note**
+* **rights_date**
+* **source**
+* **spatial**
+* **subject**
+* **temporal**
+* **transcription**
 
 However, given potential variances and version changes to the originally-harvested metadata in Solr vs. more recently fetched metadata used to develop the new mapper code, **up to 3 variances of the following types are acceptable, before submitting the code for CDL review:**
 
-* Changes in the number of elements in an array. E.g., multiple *identifiers* may have been added to the source metadata record, since originally harvesting it into Solr. Alternatively, the contributor may have deleted/removed an *identifier* from the source record, since originally harvesting it into Solr.
-* Changes in value for a given element. E.g., a rights statement in *rights* may have been updated by the contributor, since originally harvesting it into Solr.
+* Changes in the number of elements in an array. E.g., multiple **identifiers** may have been added to the source metadata record, since originally harvesting it into Solr. Alternatively, the contributor may have deleted/removed an **identifier** from the source record, since originally harvesting it into Solr.
+* Changes in value for a given element. E.g., a rights statement in **rights** may have been updated by the contributor, since originally harvesting it into Solr.
