@@ -39,17 +39,17 @@ We will utilize a spreadsheet-based report, providing a summary of the old vs. n
 * **identifier:** Array of strings. Not required. 
 * **title:** Array of strings. Required. 
 * **type:** Array containing one string element, limited to values below. Required (note that we will have records that lack this data; in these cases, we will need to identify and supply a default data value – e.g., “image”).
- * collection
- * dataset
- * event
- * image
- * interactive resource
- * moving image
- * physical object
- * service
- * software
- * sound
- * text
+  * collection
+  * dataset
+  * event
+  * image
+  * interactive resource
+  * moving image
+  * physical object
+  * service
+  * software
+  * sound
+  * text
 * **rights:** Array of strings. Not required.
 * **rights_uri:** Array containing a single string. Not required.
 
@@ -78,7 +78,7 @@ We will utilize a spreadsheet-based report, providing a summary of the old vs. n
 * temporal
 * transcription
 
-However, given potential variances and version changes to the originally-harvested metadata in Solr vs. more recently fetched metadata used to develop the new mapper code, *up to 3 variances of the following types are acceptable, before submitting the code for CDL review:*
+However, given potential variances and version changes to the originally-harvested metadata in Solr vs. more recently fetched metadata used to develop the new mapper code, **up to 3 variances of the following types are acceptable, before submitting the code for CDL review:**
 
 * Changes in the number of elements in an array. E.g., multiple *identifiers* may have been added to the source metadata record, since originally harvesting it into Solr. Alternatively, the contributor may have deleted/removed an *identifier* from the source record, since originally harvesting it into Solr.
 * Changes in value for a given element. E.g., a rights statement in *rights* may have been updated by the contributor, since originally harvesting it into Solr.
