@@ -25,35 +25,35 @@
 - can be triggered by the Collection Registry
 - can be triggered manually
 
-##Data fidelity/acceptance testing criteria for migrated mappers
+## Data fidelity/acceptance testing criteria for migrated mappers
 
 QA checking of the new mapper involves comparing the Solr-based representation of the metadata produced from the existing mapper/enrichment code vs. the ElasticSearch-based representation of the metadata produced from the new mapper code.
 
 We will utilize a spreadsheet-based report, providing a summary of the old vs. new mapper code outputs. Instructions for generating this report are forthcoming.
 
-*All new mapper code should seek to pass the following tests, before undergoing code review by CDL. If this is proving unreasonably challenging, code contributors should notify CDL developers for consultation:*
+**All new mapper code should seek to pass the following tests, before undergoing code review by CDL. If this is proving unreasonably challenging, code contributors should notify CDL developers for consultation:**
 
-1) *We require 100% fidelity* in mapper outputs for the following Calisphere metadata schema elements, in terms of the format of the alphanumeric value or text string, and cases where the data is repeated (e.g., multiple identifiers). If there is no existing or relevant mappable data in the source record, the new mapper should output the metadata field only (with an empty data value).
+1) **We require 100% fidelity** in mapper outputs for the following Calisphere metadata schema elements, in terms of the format of the alphanumeric value or text string, and cases where the data is repeated (e.g., multiple identifiers). If there is no existing or relevant mappable data in the source record, the new mapper should output the metadata field only (with an empty data value).
 
-* **id.** String. Not required. This metadata field is strictly reserved for ARK identifiers, in the following format: ark:/#####/######
-* **identifier.** Array of strings. Not required. 
-* **title.** Array of strings. Required. 
-* **type.** Array containing one string element, limited to values below. Required (note that we will have records that lack this data; in these cases, we will need to identify and supply a default data value – e.g., “image”).
-> * collection
-> * dataset
-> * event
-> * image
-> * interactive resource
-> * moving image
-> * physical object
-> * service
-> * software
-> * sound
-> * text
-* **rights.** Array of strings. Not required.
-* **rights_uri.** Array containing a single string. Not required.
+* **id:** String. Not required. This metadata field is strictly reserved for ARK identifiers, in the following format: ark:/#####/######
+* **identifier:** Array of strings. Not required. 
+* **title:** Array of strings. Required. 
+* **type:** Array containing one string element, limited to values below. Required (note that we will have records that lack this data; in these cases, we will need to identify and supply a default data value – e.g., “image”).
+ * collection
+ * dataset
+ * event
+ * image
+ * interactive resource
+ * moving image
+ * physical object
+ * service
+ * software
+ * sound
+ * text
+* **rights:** Array of strings. Not required.
+* **rights_uri:** Array containing a single string. Not required.
 
-2) *We are aiming for 100% fidelity* in mapper outputs for the following additional Calisphere metadata schema elements, in terms of the format of the alphanumeric value or text string, and cases where the data is repeated (e.g., multiple identifiers). If there is no existing or relevant mappable data in the source record, the new mapper should output the metadata field only (with an empty data value): 
+2) **We are aiming for 100% fidelity** in mapper outputs for the following additional Calisphere metadata schema elements, in terms of the format of the alphanumeric value or text string, and cases where the data is repeated (e.g., multiple identifiers). If there is no existing or relevant mappable data in the source record, the new mapper should output the metadata field only (with an empty data value): 
 
 * alternative_title
 * contributor
