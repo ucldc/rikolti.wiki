@@ -26,7 +26,7 @@ The fetcher is a stateless iterator inspired by python generators and written in
 ## AWS Lambda
 Our AWS Lambda is currently configured to use Amazon Linux 2, Kernel 4.14, x86_64 architecture, Python 3.8, in the US West 2 region.
 
-AWS Lambda functions require the author to specify an entry point that takes a payload and a context. The entry point to our AWS Lambda function is [lambda_handler(payload, context)](https://github.com/ucldc/rikolti/blob/main/metadata_fetcher/lambda_function.py#L35). This entry point takes a json payload that generically looks like:
+AWS Lambda functions require the author to specify an entry point that takes a payload and a context. The entry point to our AWS Lambda function is [fetch_collection(payload, context)](https://github.com/ucldc/rikolti/blob/main/metadata_fetcher/lambda_function.py#L35). This entry point takes a json payload that generically looks like:
 
 ```python
 {
@@ -37,7 +37,7 @@ AWS Lambda functions require the author to specify an entry point that takes a p
 }
 ```
 
-`lambda_handler` creates a `NuxeoFetcher` object, passing it the entire payload on initialization. The `NuxeoFetcher` object requests a page, stashes it in s3, and increments itself in its `fetch_page()` method. If there is more to fetch, `lambda_handler` will kick off a new lambda function with the fetcher's internal state as payload to the next lambda function. 
+`fetch_collection` creates a `NuxeoFetcher` object, passing it the entire payload on initialization. The `NuxeoFetcher` object requests a page, stashes it in s3, and increments itself in its `fetch_page()` method. If there is more to fetch, `fetch_collection` will kick off a new lambda function with the fetcher's internal state as payload to the next lambda function. 
 
 Each AWS Lambda function call should typically retrieve only 1 page of metadata records per call, making only 1 request to the institutional API. This is because AWS Lambda functions time out at 15 minutes, but we don't know when we start the job how many pages of records we'll be retrieving or how long it will take to retrieve them. 
 
