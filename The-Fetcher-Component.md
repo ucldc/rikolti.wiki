@@ -26,7 +26,7 @@ The fetcher is a stateless iterator inspired by python generators and written in
 ## AWS Lambda
 Our AWS Lambda is currently configured to use Amazon Linux 2, Kernel 4.14, x86_64 architecture, Python 3.8, in the US West 2 region.
 
-AWS Lambda functions require the author to specify an entry point that takes a payload and a context. The entry point to our AWS Lambda function is [lambda_handler(payload, context)](https://github.com/ucldc/rikolti/blob/main/metadata-fetcher/lambda_function.py#L35). This entry point takes a json payload that generically looks like:
+AWS Lambda functions require the author to specify an entry point that takes a payload and a context. The entry point to our AWS Lambda function is [lambda_handler(payload, context)](https://github.com/ucldc/rikolti/blob/main/metadata_fetcher/lambda_function.py#L35). This entry point takes a json payload that generically looks like:
 
 ```python
 {
@@ -106,7 +106,7 @@ You can run a fetcher in a variety of ways:
 
 2. Run the fetcher in a local environment from the command line with DEBUG=True for multiple collections:
 - Add your test collections to a file in the `test_data` folder
-- Modify `metadata-fetcher/tests.py` to import that test data
+- Modify `metadata_fetcher/tests.py` to import that test data
 `python tests.py`
 
 3. Run the fetcher from your local environment on Lambda:
@@ -237,7 +237,7 @@ Assumes you have access to our AWS account: `./deploy-version.sh`
 
 # Testing the Fetcher
 
-Currently, testing consists of running the fetcher with `DEBUG=True` set in the environment with a sample collection set and spot checking the results saved locally against manually hitting the API in the browser or via curl. Here's some test data for harvesting Nuxeo collections: https://github.com/ucldc/rikolti/blob/main/metadata-fetcher/test_data/nuxeo_harvests.py. It's pretty easy to create this test data from the registry, or even a local copy of the database:
+Currently, testing consists of running the fetcher with `DEBUG=True` set in the environment with a sample collection set and spot checking the results saved locally against manually hitting the API in the browser or via curl. Here's some test data for harvesting Nuxeo collections: https://github.com/ucldc/rikolti/blob/main/metadata_fetcher/test_data/nuxeo_harvests.py. It's pretty easy to create this test data from the registry, or even a local copy of the database:
 
 ```python
 from library_collection.models import Collection
@@ -257,4 +257,4 @@ rikolti_harvest_input = [{
 # write rikolti_harvest_input to file and scp the file to your local machine
 ```
 
-Then you can simply point the [`tests.py`](https://github.com/ucldc/rikolti/blob/main/metadata-fetcher/tests.py) script at your test data and run `python tests.py`
+Then you can simply point the [`tests.py`](https://github.com/ucldc/rikolti/blob/main/metadata_fetcher/tests.py) script at your test data and run `python tests.py`
