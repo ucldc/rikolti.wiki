@@ -105,8 +105,8 @@ You can run a fetcher in a variety of ways:
 `python lambda_function.py '{"collection_id": 26695, "harvest_type": "NuxeoFetcher", "write_page": 0, "nuxeo": {"path": "/asset-library/UCI/SCA_UniversityArchives/Publications/Anthill/"}}'` 
 
 2. Run the fetcher in a local environment from the command line with DEBUG=True for multiple collections:
-- Add your test collections to a file in the `test_data` folder
-- Modify `metadata_fetcher/tests.py` to import that test data
+- Add your sample collections to a file in the `sample_data` folder
+- Modify `metadata_fetcher/tests.py` to import that sample data
 `python tests.py`
 
 3. Run the fetcher from your local environment on Lambda:
@@ -237,7 +237,7 @@ Assumes you have access to our AWS account: `./deploy-version.sh`
 
 # Testing the Fetcher
 
-Currently, testing consists of running the fetcher with `DEBUG=True` set in the environment with a sample collection set and spot checking the results saved locally against manually hitting the API in the browser or via curl. Here's some test data for harvesting Nuxeo collections: https://github.com/ucldc/rikolti/blob/main/metadata_fetcher/test_data/nuxeo_harvests.py. It's pretty easy to create this test data from the registry, or even a local copy of the database:
+Currently, testing consists of running the fetcher with `DEBUG=True` set in the environment with a sample collection set and spot checking the results saved locally against manually hitting the API in the browser or via curl. Here's some sample data for harvesting Nuxeo collections: https://github.com/ucldc/rikolti/blob/main/metadata_fetcher/sample_data/nuxeo_harvests.py. It's pretty easy to create this sample data from the registry, or even a local copy of the database:
 
 ```python
 from library_collection.models import Collection
@@ -257,4 +257,4 @@ rikolti_harvest_input = [{
 # write rikolti_harvest_input to file and scp the file to your local machine
 ```
 
-Then you can simply point the [`tests.py`](https://github.com/ucldc/rikolti/blob/main/metadata_fetcher/tests.py) script at your test data and run `python tests.py`
+Then you can simply point the [`tests.py`](https://github.com/ucldc/rikolti/blob/main/metadata_fetcher/tests.py) script at your sample data and run `python tests.py`
