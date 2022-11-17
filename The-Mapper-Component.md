@@ -34,7 +34,7 @@ Unlike the fetchers, mappers can be run in parallel - we don't have to wait on a
 
 > TODO: rename lambda_shepherd and lambda_function for mapper & fetcher to be more...descriptive? 
 
-AWS Lambda functions require an entry point that takes a payload and a context. The entry point to the `lambda_shepherd` is `lambda_handler(payload, context)`. This entry point takes a JSON payload that generally looks like: 
+AWS Lambda functions require an entry point that takes a payload and a context. The entry point to the `lambda_shepherd` is `map_collection(payload, context)`. This entry point takes a JSON payload that generally looks like: 
 
 ```
 {
@@ -43,7 +43,7 @@ AWS Lambda functions require an entry point that takes a payload and a context. 
 }
 ```
 
-The entry point to the `lambda_function` is `lambda_handler(payload, context)`. This entry point takes a json payload that generally looks like:
+The entry point to the `lambda_function` is `map_page(payload, context)`. This entry point takes a json payload that generally looks like:
 
 ```
 {
