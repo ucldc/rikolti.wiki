@@ -95,7 +95,7 @@ You can run a mapper in a variety of ways:
 
 2. Run the mapper in a local environment from the command line with DEBUG=True for multiple collections:
 - Add your test collections to a file in the test_data folder
-- Modify metadata-mapper/tests.py to import that test data, then run `python tests.py`
+- Modify metadata_mapper/tests.py to import that test data, then run `python tests.py`
 
 3. Run the fetcher from your local environment on Lambda (TODO - not currently deployed yet, need to create this Lambda function):
 - Get AWS permissions locally however you do that (profile, env variables, sts, etc)
@@ -165,7 +165,7 @@ Assumes you have access to our AWS account: `./deploy-version.sh`
 
 ## Rebuilding the `lxml` library
 
-See here: https://github.com/ucldc/rikolti/blob/main/metadata-mapper/notes-on-compiling-lxml.sh
+See here: https://github.com/ucldc/rikolti/blob/main/metadata_mapper/notes-on-compiling-lxml.sh
 
 # Testing the Mapper
 
