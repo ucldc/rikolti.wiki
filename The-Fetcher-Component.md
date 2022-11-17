@@ -57,7 +57,7 @@ The `Fetcher` abstract class defines `fetch_page(self)`, which generally enforce
 
 To this end, the Fetcher abstract class generically handles any errors raised by `requests.get()`, as well as the stashing of files on s3. The following method signatures: `build_fetch_request(self)`, `check_page(self, http_resp)`, `increment(self, http_resp)`, and `json(self)` are left to be implemented by Fetcher subclasses. Any errors encountered during check_page are left for the subclass implementation to raise.  
 
-> Note: The `Fetcher` is designed to use a `DEBUG` flag to run locally and stash metadata on the local filesystem. If `DEBUG` is not set in the environment, the metadata fetcher will stash metadata on s3 and will run in AWS. The Fetcher abstract class also generically handles this difference with `fetch_to_local` and `fetch_to_s3`. To unset DEBUG in your environment, use `unset DEBUG` (not `export DEBUG=False`).
+> Note: The `Fetcher` is designed to use two environment variables to, respectively, run locally and stash metadata on the local filesystem. To run the fetcher locally, set `FETCHER_LOCAL_RUN=True`. To stash metadata locally, set `FETCHER_DATA_DEST='local'`. If `FETCHER_LOCAL_RUN` is not set in the environment, the metadata fetcher will run in AWS, and if `FETCHER_DATA_DEST` is not set, it will stash metadata on s3. The Fetcher abstract class also generically handles this difference with `fetch_to_local` and `fetch_to_s3`. To unset `FETCHER_LOCAL_RUN` in your environment, use `unset FETCHER_LOCAL_RUN` (not `export FETCHER_LOCAL_RUN=False`).
 
 ### `__init__(self)`
 It is assumed the `__init__(self)` method will have to be subclassed in order to initialize the fetcher with data specific to a particular fetcher type that is stored in the `payload['harvest_data']` dictionary. For the NuxeoFetcher, a `harvest_data` value of:
@@ -101,10 +101,10 @@ Builds a json serialization of the current internal state of the fetcher to be p
 
 You can run a fetcher in a variety of ways:
 
-1. Run the fetcher in a local environment from the command line with DEBUG=True for one collection:
+1. Run the fetcher in a local environment from the command line with FETCHER_LOCAL_RUN=True and FETCHER_DATA_DEST='local|s3' for one collection:
 `python lambda_function.py '{"collection_id": 26695, "harvest_type": "NuxeoFetcher", "write_page": 0, "nuxeo": {"path": "/asset-library/UCI/SCA_UniversityArchives/Publications/Anthill/"}}'` 
 
-2. Run the fetcher in a local environment from the command line with DEBUG=True for multiple collections:
+2. Run the fetcher in a local environment from the command line with FETCHER_LOCAL_RUN=True and FETCHER_DATA_DEST='local|s3' for multiple collections:
 - Add your sample collections to a file in the `sample_data` folder
 - Modify `metadata_fetcher/tests.py` to import that sample data
 `python tests.py`
@@ -237,7 +237,7 @@ Assumes you have access to our AWS account: `./deploy-version.sh`
 
 # Testing the Fetcher
 
-Currently, testing consists of running the fetcher with `DEBUG=True` set in the environment with a sample collection set and spot checking the results saved locally against manually hitting the API in the browser or via curl. Here's some sample data for harvesting Nuxeo collections: https://github.com/ucldc/rikolti/blob/main/metadata_fetcher/sample_data/nuxeo_harvests.py. It's pretty easy to create this sample data from the registry, or even a local copy of the database:
+Currently, testing consists of running the fetcher with `FETCHER_LOCAl_RUN=True` and `FETCHER_DATA_DEST='local'` set in the environment with a sample collection set and spot checking the results saved locally against manually hitting the API in the browser or via curl. Here's some sample data for harvesting Nuxeo collections: https://github.com/ucldc/rikolti/blob/main/metadata_fetcher/sample_data/nuxeo_harvests.py. It's pretty easy to create this sample data from the registry, or even a local copy of the database:
 
 ```python
 from library_collection.models import Collection
