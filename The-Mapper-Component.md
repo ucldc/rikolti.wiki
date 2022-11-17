@@ -94,7 +94,7 @@ You can run a mapper in a variety of ways:
 1. Run the mapper in a local environment from the command line with DEBUG=True for one collection: `python lambda_shepherd.py '{"collection_id": 26695, "mapper_type": "NuxeoMapper"}'`
 
 2. Run the mapper in a local environment from the command line with DEBUG=True for multiple collections:
-- Add your test collections to a file in the test_data folder
+- Add your test collections to a file in the sample_data folder
 - Modify metadata_mapper/tests.py to import that test data, then run `python tests.py`
 
 3. Run the fetcher from your local environment on Lambda (TODO - not currently deployed yet, need to create this Lambda function):
@@ -119,7 +119,7 @@ You can run a mapper in a variety of ways:
 Known Limitations:
 One issue I see with this process is that we could get the mapper just right for, say, collection 92, but then turn our attention to collection 184 and realize that adjustments are needed to get collection 184 just right. Those adjustments could have impact on the mapper for collection 92, but because the mapping process has already been run for collection 92, we won't notice until we go to re-harvest collection 92. 
 
-On the other hand, in order to enforce a rule that all changes to a mapper are run across all collections using a given mapping, that would involve running mappers over potentially hundreds of collections every single time an update is made, and then running integration testing against existing data to ensure that the positive effects of a mapper change have taken, while no new problems have been produced anywhere else. 
+On the other hand, in order to enforce a rule that all changes to a mapper are run across all collections using a given mapping, that would involve running mappers over potentially hundreds of collections every single time an update is made, and then running tests against existing data to ensure that the positive effects of a mapper change have taken, while no new problems have been produced anywhere else. 
 
 ## 1. Identify a few sample collections.
 
