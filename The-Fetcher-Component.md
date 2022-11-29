@@ -1,7 +1,5 @@
 This documentation assumes a functional knowledge of Python, the requests library, and boto3 as a mechanism for writing python to interact with AWS services. This documentation additionally assumes a theoretical understanding of stateless iterators and/or generator functions and a basic understanding of what the AWS Lambda service does (if not all the particulars). 
 
-To follow the step-by-step guidelines for Migrating a Fetcher, this documentation assumes you have ssh access to the Collection Registry machine, access to the registry role account, and familiarity with running the Django shell. [TODO: are there other assumptions? good list to have for CIC]
-
 # Requirements
 
 Fetching metadata from a source institution is the very first thing that must happen before any other harvester activities. The fetcher must hit an institution's API, check that we've gotten a meaningful response, stash the response locally, and increment to get the next page of results.
@@ -31,7 +29,7 @@ AWS Lambda functions require the author to specify an entry point that takes a p
 ```python
 {
     "collection_id": 466,             # Collection ID from [Collection Registry](https://registry.cdlib.org/)
-    "harvest_type": "NuxeoFetcher",   # name of the Fetcher subclass that should be used to handle this fetch task
+    "harvest_type": "nuxeo",          # name prefix of the fetcher module and fetcher subclass that should be used to handle this fetch task TODO: add link from registry api definition
     "write_page": 0,                  # the next page number to write to in s3, as in 0.jsonl
     "harvest_data": {}                # dictionary of information used by NuxeoFetcher
 }
@@ -43,7 +41,7 @@ Each AWS Lambda function call should typically retrieve only 1 page of metadata 
 
 > Note: There may be some exceptions to the 1 request per lambda rule. For example, data about the feed might need to be retrieved on fetcher initialization before we can fetch page results. Relevant results of these exceptional requests should be cached in the harvest data dictionary for subsequent calls to the AWS Lambda function. 
 
-> Note: While AWS Lambda functions do time out at 15 minutes, under the hood AWS Lambda keeps instances warm - so we do not see a significant overhead in performance by starting a new lambda function for each page. 
+> Note: While AWS Lambda functions do time out at 15 minutes, under the hood AWS Lambda does keep instances warm. 
 
 ## Fetcher Class
 
@@ -133,7 +131,7 @@ TODO: add full command here
 
 ## 1. Identify a few sample collections
 
-From the [Collection Registry](https://registry.cdlib.org), under Limit by harvest type, select the fetcher type you're interested in migrating and then select a few sample collections to develop against. It's easiest to develop against a smaller collection, but try selecting at least one collection with fewer than 100 objects, one collection with 200-300 objects, and one collection with a few thousand objects. Since the fetcher fetches pages of data at a time, it's important to select a sample case with several pages of data (more than 100 objects). 
+From the [Collection Registry](https://registry.cdlib.org), under Limit by harvest type, select the fetcher type you're interested in migrating and then select a few sample collections to develop against. It's easiest to develop against a smaller collection, but try selecting at least one collection with fewer than 100 objects, one collection with 200-300 objects, and one collection with a few thousand objects. Since the fetcher operates on pages of data at a time, it's important to select a sample case with several pages of data (typically more than 100 objects). 
 
 Identify the Collection ID of your sample collections by looking at the collection's URL. For example, the Collection ID for the [William Randolph Hearst, Jr. Photograph Collection](https://registry.cdlib.org/26327/william-randolph-hearst-jr-photograph-collection-t/) is 26327. 
 
@@ -189,7 +187,7 @@ https://registry.cdlib.org/api/v1/rikoltifetcher/?harvest_type=<harvest type abb
 This API endpoint also accepts the following filtering parameters: `offset`, `id__in`, `harvest_extra_data__isnull`, `solr_count__gt`, and `solr_count__lt`
 
 For example:
-http://registry.cdlib.org/api/v1/rikoltifetcher/?harvest_type=NUX&format=json&id__in=19,22,27&harvest_extra_data__isnull=False
+https://registry.cdlib.org/api/v1/rikoltifetcher/?harvest_type=NUX&format=json&id__in=19,22,27&harvest_extra_data__isnull=False
 
 ## 5. Determine how pagination works for this fetcher from looking at the old fetcher and curling harvest endpoint/harvest extra data. 
 
@@ -231,6 +229,7 @@ Assumes you have access to our AWS account: `./deploy-version.sh`
 
 # Testing the Fetcher
 
-Currently, testing consists of running the fetcher with `FETCHER_LOCAl_RUN=True` and `FETCHER_DATA_DEST='local'` set in the environment with a sample collection set and spot checking the results saved locally against manually hitting the API in the browser or via curl. Here's some sample data for harvesting Nuxeo collections: https://github.com/ucldc/rikolti/blob/main/metadata_fetcher/sample_data/nuxeo_harvests.py. It's pretty easy to create this sample data from the registry by hitting the `rikoltifetcher` API endpoint: [https://registry.cdlib.org/api/v1/rikoltifetcher/?harvest_type=NUX&format=json&id__in=19,22,27](https://registry.cdlib.org/api/v1/rikoltifetcher/?harvest_type=NUX&format=json&id__in=19,22,27) - Django filter reference: https://docs.djangoproject.com/en/4.1/ref/models/querysets/#filter and Registry API filter reference: TODO. 
+Currently, testing consists of running the fetcher with `FETCHER_LOCAl_RUN=True` and `FETCHER_DATA_DEST='local'` set in the environment with a sample collection set and spot checking the results saved locally against manually hitting the API in the browser or via curl. Here's some sample data for harvesting Nuxeo collections: https://github.com/ucldc/rikolti/blob/main/metadata_fetcher/sample_data/nuxeo_harvests.py. It's pretty easy to create this sample data from the registry by hitting the `rikoltifetcher` API endpoint and using filters to produce a specific sample set: [https://registry.cdlib.org/api/v1/rikoltifetcher/?format=json](https://registry.cdlib.org/api/v1/rikoltifetcher/?format=json). Filters currently supported: `harvest_type`, `id__in`, `harvest_extra_data__isnull`, `solr_count__gt`, `solr_count__lt`, and `offset` for pagination. Django filter reference: [https://docs.djangoproject.com/en/4.1/ref/models/querysets/#filter](https://github.com/ucldc/avram/blob/master/library_collection/models.py) and collection model reference: [https://github.com/ucldc/avram/blob/master/library_collection/models.py](https://github.com/ucldc/avram/blob/master/library_collection/models.py)
+
 
 Then you can simply point the [`tests.py`](https://github.com/ucldc/rikolti/blob/main/metadata_fetcher/tests.py) script at your sample data and run `python tests.py`
