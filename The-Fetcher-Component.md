@@ -133,9 +133,9 @@ TODO: add full command here
 
 ## 1. Identify a few sample collections
 
-From the [Collection Registry](https://registry.cdlib.org), under Limit by harvest type, select the fetcher type you're interested in migrating. From the resulting list, identify the Collection ID for a given collection by looking at the URL. For example, the Collection ID for the [William Randolph Hearst, Jr. Photograph Collection](https://registry.cdlib.org/26327/william-randolph-hearst-jr-photograph-collection-t/) is 26327. Select a few IDs from the list and then check `https://calisphere.org/collections/<collection_id>/` to see how many objects are in that collection. 
+From the [Collection Registry](https://registry.cdlib.org), under Limit by harvest type, select the fetcher type you're interested in migrating and then select a few sample collections to develop against. It's easiest to develop against a smaller collection, but try selecting at least one collection with fewer than 100 objects, one collection with 200-300 objects, and one collection with a few thousand objects. Since the fetcher fetches pages of data at a time, it's important to select a sample case with several pages of data (more than 100 objects). 
 
-It's easiest to develop against a smaller collection, but try selecting at least one collection with fewer than 100 objects, one collection with 200-300 objects, and one collection with a few thousand objects. 
+Identify the Collection ID of your sample collections by looking at the collection's URL. For example, the Collection ID for the [William Randolph Hearst, Jr. Photograph Collection](https://registry.cdlib.org/26327/william-randolph-hearst-jr-photograph-collection-t/) is 26327. 
 
 ## 2. Find the Fetcher in the Existing Harvester Codebase
 
@@ -182,20 +182,14 @@ The new fetcher will not perform any of this parsing or preliminary mapping work
 
 The existing fetchers and the new Rikolti fetchers both utilize the harvest api url and harvest extra data stored in the Collection Registry. To start developing a Rikolti fetcher, you'll want to get a few sample api urls for that harvest type and survey the kinds of information stored in harvest extra data. While it is just one field, sometimes multiple pieces of data are stored there using a delimiter. 
 
-ssh to registry and from the `/apps/registry/code/avram` folder run `python manage.py shell`
+At [https://registry.cdlib.org](https://registry.cdlib.org/), select limit by Solr count not empty, and then choose the relevant fetcher in the sidebar under the heading "Limit by harvest type". Note the harvest type abbreviation used in the URL. You can explore the harvest url and harvest extra data values using the following API endpoint:
 
-harvest_type values: https://github.com/ucldc/avram/blob/master/library_collection/models.py#L114
+https://registry.cdlib.org/api/v1/rikoltifetcher/?harvest_type=<harvest type abbreviation>&format=json
 
-```python
-from library_collection.models import Collection
+This API endpoint also accepts the following filtering parameters: `offset`, `id__in`, `harvest_extra_data__isnull`, `solr_count__gt`, and `solr_count__lt`
 
-nuxeo_collections = Collection.objects.filter(harvest_type__exact='NUX')
-harvest_data = [{
-        'harvest_endpoint': nc.url_harvest, 
-        'harvest_extra_data': nc.harvest_extra_data
-    } for nc in nuxeo_collections]
-harvest_data
-```
+For example:
+http://registry.cdlib.org/api/v1/rikoltifetcher/?harvest_type=NUX&format=json&id__in=19,22,27&harvest_extra_data__isnull=False
 
 ## 5. Determine how pagination works for this fetcher from looking at the old fetcher and curling harvest endpoint/harvest extra data. 
 
@@ -237,24 +231,6 @@ Assumes you have access to our AWS account: `./deploy-version.sh`
 
 # Testing the Fetcher
 
-Currently, testing consists of running the fetcher with `FETCHER_LOCAl_RUN=True` and `FETCHER_DATA_DEST='local'` set in the environment with a sample collection set and spot checking the results saved locally against manually hitting the API in the browser or via curl. Here's some sample data for harvesting Nuxeo collections: https://github.com/ucldc/rikolti/blob/main/metadata_fetcher/sample_data/nuxeo_harvests.py. It's pretty easy to create this sample data from the registry, or even a local copy of the database:
-
-```python
-from library_collection.models import Collection
-
-# get all nuxeo collections like this
-nuxeo_collections = Collection.objects.filter(harvest_type__exact='NUX')
-# or get specific nuxeo collections like this:
-# nuxeo_collections = Collection.objects.filter(pk__in=[26695, 26098, 26746, 26697, 27694, 27141])
-# other ways to filter a Django model: https://docs.djangoproject.com/en/4.1/ref/models/querysets/#filter
-rikolti_harvest_input = [{
-    'collection_id': nc.id,
-    'harvest_type': "NuxeoFetcher",
-    'write_page': 0,
-    'nuxeo': {
-        'path': nc.url_harvest
-    } for nc in nuxeo_collections]
-# write rikolti_harvest_input to file and scp the file to your local machine
-```
+Currently, testing consists of running the fetcher with `FETCHER_LOCAl_RUN=True` and `FETCHER_DATA_DEST='local'` set in the environment with a sample collection set and spot checking the results saved locally against manually hitting the API in the browser or via curl. Here's some sample data for harvesting Nuxeo collections: https://github.com/ucldc/rikolti/blob/main/metadata_fetcher/sample_data/nuxeo_harvests.py. It's pretty easy to create this sample data from the registry by hitting the `rikoltifetcher` API endpoint: [https://registry.cdlib.org/api/v1/rikoltifetcher/?harvest_type=NUX&format=json&id__in=19,22,27](https://registry.cdlib.org/api/v1/rikoltifetcher/?harvest_type=NUX&format=json&id__in=19,22,27) - Django filter reference: https://docs.djangoproject.com/en/4.1/ref/models/querysets/#filter and Registry API filter reference: TODO. 
 
 Then you can simply point the [`tests.py`](https://github.com/ucldc/rikolti/blob/main/metadata_fetcher/tests.py) script at your sample data and run `python tests.py`
