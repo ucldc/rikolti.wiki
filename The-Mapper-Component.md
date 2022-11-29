@@ -1,7 +1,5 @@
 This documentation assumes a functional knowledge of Python and boto3. This documentation also assumes a basic understanding of the AWS Lambda service. 
 
-To follow step-by-step guides, this documentation assumes you have ssh access to the Collection Registry, access to the registry role account, and familiarity with running the Django shell. 
-
 # Requirements
 
 Mappers are responsible for converting object metadata from the source metadata model to the UCLDC metadata model. Mappers take as input a page of records described in a given institution's vernacular from the [fetcher](https://github.com/ucldc/rikolti/wiki/Migrating-a-Fetcher), parse individual records out of this response, map these records to the UCLDC metadata model, and write a json file storing these mapped records. *NOTE: the code currently creates a json file for each page. Do we want to create a jsonl file instead?*
@@ -125,15 +123,7 @@ On the other hand, in order to enforce a rule that all changes to a mapper are r
 
 Like with the fetcher, it is easiest to develop against smaller collections. Try to find one that has fewer than 100 objects, one with 200-300 objects, and one with a few thousand objects. You can use the same collections you built the fetcher against, assuming those collections also all use the same mapper, but this is not always true. There are only 16 fetchers while there are 55 "leaf" mappers (there are even more mappers if you include shared base classes never actually used directly by a collection but used indirectly by many different subclasses). 
 
-To programmatically identify the collections which use a certain mapper, ssh to registry and from the `/apps/registry/code/avram` folder run `python manage.py shell`. Then run (replacing `islandora_oai_dc` with the mapper name):
-
-```
-from library_collection.models import Collection
-qs = Collection.published.filter(enrichments_item__contains='islandora_oai_dc')
-for c in qs:
-    print(c.pk, c.harvest_type, c.name)
-```
-This will print the collection ID, harvest type, and name of all collections using the given mapper.
+To identify the collections which use a certain mapper, filter collections by mapper type at [https://registry.cdlib.org](https://registry.cdlib.org). The filtering list in the sidebar will also show you all fetchers used to fetch collections of this mapper type. 
 
 ## 2. Identify parsing and mapping logic previously accomplished by the Fetcher.
 
@@ -169,4 +159,4 @@ See here: https://github.com/ucldc/rikolti/blob/main/metadata_mapper/notes-on-co
 
 # Testing the Mapper
 
-Currently, testing consists of running the mapper with `DEBUG=True` set in the environment with a sample collection set and spot checking the results saved locally against Calisphere. 
+Currently, testing consists of running the mapper with `DEBUG=True` set in the environment with a sample collection set and spot checking the results saved locally against Calisphere. Sample collections can be found at [https://registry.cdlib.org/api/v1/rikoltimapper/?format=json](https://registry.cdlib.org/api/v1/rikoltimapper/?format=json)
