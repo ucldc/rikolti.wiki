@@ -37,7 +37,7 @@ AWS Lambda functions require an entry point that takes a payload and a context. 
 ```
 {
     "collection_id": 466,
-    "source_type": "nuxeo"
+    "mapper_type": "nuxeo"
 }
 ```
 
@@ -46,7 +46,7 @@ The entry point to the `lambda_function` is `map_page(payload, context)`. This e
 ```
 {
     "collection_id": 466,
-    "source_type": "nuxeo",
+    "mapper_type": "nuxeo",
     "page_filename": "1"
 }
 ```
@@ -64,6 +64,17 @@ The `lambda_function` enforces the following order of operations and takes as in
 3. Parse records out of the API response.
 4. Run each record's `.toUCLDC()` method to map the records to the UCLDC data model.
 5. Write the records to a page at `mapped_metadata/<collection_id>/<page_filename>`.
+
+## Naming Conventions
+
+A Rikolti mapper is represented as a python module. The module name should be all lowercase with underscores and include the suffix `_mapper`. The `xxx_mapper` module should include a Vernacular subclass that is camel case and includes the suffix `Vernacular`. The lambda payload `mapper_type` should specify `xxx`. The [import_vernacular_reader](https://github.com/ucldc/rikolti/blob/main/metadata_mapper/lambda_function.py#L9) function in `metadata_mapper/lambda_function.py` requires this naming convention. For example:
+
+mapper_type | mapper module       | class name
+------------|---------------------|------------------
+nuxeo       | nuxeo_mapper        | NuxeoVernacular
+content_dm  | content_dm_mapper   | ContentDmVernacular
+
+The Record class should similarly be camel case and include the suffix `Record`: `ContentDmRecord`.
 
 ## `VernacularReader` and subclasses
 
