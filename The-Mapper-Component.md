@@ -67,7 +67,7 @@ The `lambda_function` enforces the following order of operations and takes as in
 
 ## `VernacularReader` and subclasses
 
-The `VernacularReader` defines the methods: `get_local_api_response()`, `get_s3_api_response()`, and `local_path()`. The Vernacular Reader generally knows how to read a vernacular api response - either from the local filesystem (in case DEBUG is set) or from s3. 
+The `VernacularReader` defines the methods: `get_local_api_response()`, `get_s3_api_response()`, and `local_path()`. The Vernacular Reader generally knows how to read a vernacular api response - either from the local filesystem (if MAPPER_DATA_SRC is set to 'local') or from s3. 
 
 `Vernacular` subclasses must, at a minimum, specify a `parse()` method. The `parse()` method should take a vernacular API response and understand how to parse it into individual metadata records. The `parse()` method should return a list of `Records`. 
 
@@ -83,15 +83,15 @@ The `Record` base class stores a single metadata record in `self.source_metadata
 
 ## `UCLDCWriter` class
 
-The `UCLDCWriter` defines the methods: `write_local_mapped_metadata()`, `write_s3_mapped_metadata()`, and `local_path()`. The UCLDC Writer generally knows how to write a page of mapped metadata - either to the local filesystem (in the case DEBUG is set) or from s3. 
+The `UCLDCWriter` defines the methods: `write_local_mapped_metadata()`, `write_s3_mapped_metadata()`, and `local_path()`. The UCLDC Writer generally knows how to write a page of mapped metadata - either to the local filesystem (if MAPPER_DATA_DEST is set to 'local') or from s3. 
 
 # Running a Mapper
 
 You can run a mapper in a variety of ways:
 
-1. Run the mapper in a local environment from the command line with DEBUG=True for one collection: `python lambda_shepherd.py '{"collection_id": 26695, "mapper_type": "NuxeoMapper"}'`
+1. Run the mapper in a local environment from the command line with MAPPER_LOCAL_RUN=True, MAPPER_DATA_SRC='local|s3', and MAPPER_DATA_DEST='local|s3' for one collection: `python lambda_shepherd.py '{"collection_id": 26695, "mapper_type": "NuxeoMapper"}'`
 
-2. Run the mapper in a local environment from the command line with DEBUG=True for multiple collections:
+2. Run the mapper in a local environment from the command line with MAPPER_LOCAL_RUN=True, MAPPER_DATA_SRC='local|s3', and MAPPER_DATA_DEST='local|s3' for multiple collections:
 - Add your test collections to a file in the sample_data folder
 - Modify metadata_mapper/tests.py to import that test data, then run `python tests.py`
 
@@ -159,4 +159,4 @@ See here: https://github.com/ucldc/rikolti/blob/main/metadata_mapper/notes-on-co
 
 # Testing the Mapper
 
-Currently, testing consists of running the mapper with `DEBUG=True` set in the environment with a sample collection set and spot checking the results saved locally against Calisphere. Sample collections can be found at [https://registry.cdlib.org/api/v1/rikoltimapper/?format=json](https://registry.cdlib.org/api/v1/rikoltimapper/?format=json)
+Currently, testing consists of running the mapper with MAPPER_LOCAL_RUN=True, MAPPER_DATA_SRC='local|s3', and MAPPER_DATA_DEST='local|s3' set in the environment with a sample collection set and spot checking the results saved locally against Calisphere. Sample collections can be found at [https://registry.cdlib.org/api/v1/rikoltimapper/?format=json](https://registry.cdlib.org/api/v1/rikoltimapper/?format=json)
