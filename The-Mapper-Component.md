@@ -30,8 +30,6 @@ Our mappers run on AWS Lambda. This serverless solution allows us to run mappers
 
 Unlike the fetchers, mappers can be run in parallel - we don't have to wait on a resumption token from an external API. The `lambda_shepherd` is an AWS Lambda function that gets a list of all pages of vernacular API responses (typically a response containing a set of 100 records or fewer) for a given collection and starts a `lambda_function` for each page. The `lambda_function` maps a single page of records.
 
-> TODO: rename lambda_shepherd and lambda_function for mapper & fetcher to be more...descriptive? 
-
 AWS Lambda functions require an entry point that takes a payload and a context. The entry point to the `lambda_shepherd` is `map_collection(payload, context)`. This entry point takes a JSON payload that generally looks like: 
 
 ```
@@ -106,7 +104,7 @@ You can run a mapper in a variety of ways:
 - Add your test collections to a file in the sample_data folder
 - Modify metadata_mapper/tests.py to import that test data, then run `python tests.py`
 
-3. Run the fetcher from your local environment on Lambda (TODO - not currently deployed yet, need to create this Lambda function):
+3. Run the fetcher from your local environment on Lambda:
 - Get AWS permissions locally however you do that (profile, env variables, sts, etc)
 - aws lambda TODO: add full command here
 
