@@ -33,9 +33,7 @@
 
 QA checking of the new mapper involves comparing the Solr-based representation of the metadata produced from the existing mapper/enrichment code vs. the ElasticSearch-based representation of the metadata produced from the new mapper code.
 
-We will utilize a csv report, providing a summary of the old vs. new mapper code outputs. Instructions for generating this report are forthcoming.
-
-**All new mapper code should seek to pass the following tests, before undergoing code review by CDL. If this is proving unreasonably challenging, code contributors should notify CDL developers for consultation:**
+The `[metadata_mapper/validate_mapping.py](https://github.com/ucldc/rikolti/blob/main/metadata_mapper/validate_mapping.py)`script generates a csv report that specifies discrepancies between our existing legacy Solr index and the Rikolti mapper output according to the following data fidelity priorities. We consider the level of data fidelity specified below to be the minimum viable data fidelity for considering Rikolti mappers sufficiently migrated from the legacy system to Rikolti. 
 
 ### 1) Baseline metadata
 **We require 100% fidelity** in mapper outputs for the following Calisphere metadata schema elements, in terms of the format of the alphanumeric value or text string, and cases where the data is repeated (e.g., multiple identifiers). If there is no existing or relevant mappable data in the source record, the new mapper should output the metadata field only (with an empty data value):
