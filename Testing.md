@@ -40,6 +40,8 @@ The `[metadata_mapper/validate_mapping.py](https://github.com/ucldc/rikolti/blob
 
 * **id:** String. Not required. This metadata field is strictly reserved for ARK identifiers, in the following format: ark:/#####/######
 * **identifier:** Array of strings. Not required. 
+* **isShownAt:** Array containing a single string (this will be a URL to a "landing page" for the object, at the harvested endpoint). Required
+* **isShownBy:** Array containing a single string (this will be a URL to a thumbnail image file). Required
 * **title:** Array of strings. Required. 
 * **type:** Array containing one string element, limited to values below. Required (note that we will have records that lack this data; in these cases, we will need to identify and supply a default data value – e.g., “image”).
   * collection
