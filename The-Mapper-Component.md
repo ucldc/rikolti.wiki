@@ -71,7 +71,7 @@ mapper_type 					| parent module | sub module | mapper module  | class name
 -----------------------		|---| -----------------|---------------------|------------------
 nuxeo.nuxeo       			| nuxeo |           | nuxeo_mapper        | NuxeoVernacular
 oai.cca_vault          		| oai |             | cca_vault           | CcaVaultVernacular
-oai.content_dm.califa_oai | oai	| content_dm | califa_oai_mapper | CalifaOaiVernacular
+oai.content_dm.califa | oai	| content_dm | califa_mapper | CalifaVernacular
 
 
 The Record class should similarly be camel case and include the suffix `Record`: `ContentDmRecord`.
