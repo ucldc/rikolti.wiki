@@ -34,8 +34,8 @@ AWS Lambda functions require an entry point that takes a payload and a context. 
 
 ```
 {
-    "collection_id": 466,
-    "mapper_type": "nuxeo"
+    "collection_id": 3433,
+    "mapper_type": "oai.cca_vault"
 }
 ```
 
@@ -43,21 +43,21 @@ The entry point to the `lambda_function` is `map_page(payload, context)`. This e
 
 ```
 {
-    "collection_id": 466,
-    "mapper_type": "nuxeo",
+    "collection_id": 3433,
+    "mapper_type": "oai.cca_vault",
     "page_filename": "1"
 }
 ```
 
 # Mapper Software Architecture
 
-A Rikolti mapper is a conceptual grouping of objects that achieve the objective outlined at the start of this document for a particular collection. The base mapper set is composed of three classes: a `VernacularReader` class, a `Record` class, and a `UCLDCWriter` class. 
+A Rikolti mapper is a conceptual grouping of objects that achieve the objective outlined at the start of this document for a particular collection. The base mapper set is composed of three classes: a `Vernacular` class, a `Record` class, and a `UCLDCWriter` class.
 
-A given mapper subclass set is typically composed of just two classes: a `Vernacular` class, and a `Record` class. 
+A given mapper subclass set is typically composed of just two classes: a `Vernacular` class, and a `Record` class.
 
-The `lambda_function` enforces the following order of operations and takes as input the collection id, the data source type (currently stored in the registry's enrichment chain as `/dpla_ingestion?mapper_type=<source_type>`), and a page filename: 
+The `lambda_function` enforces the following order of operations and takes as input the collection id, the mapper type, and a page filename: 
 
-1. Select an appropriate source `vernacular` based on the `<source_type>`.
+1. Select an appropriate source `vernacular` based on the `<mapper_type>`.
 2. Get the vernacular API response for the page file stored in the `vernacular_metadata/<collection_id>/<page_filename>` path.
 3. Parse records out of the API response.
 4. Run each record's `.toUCLDC()` method to map the records to the UCLDC data model.
@@ -67,18 +67,22 @@ The `lambda_function` enforces the following order of operations and takes as in
 
 A Rikolti mapper is represented as a python module. The module name should be all lowercase with underscores and include the suffix `_mapper`. The `xxx_mapper` module should include a Vernacular subclass that is camel case and includes the suffix `Vernacular`. The lambda payload `mapper_type` should specify `xxx`. The [import_vernacular_reader](https://github.com/ucldc/rikolti/blob/main/metadata_mapper/lambda_function.py#L9) function in `metadata_mapper/lambda_function.py` requires this naming convention. For example:
 
-mapper_type | mapper module       | class name
-------------|---------------------|------------------
-nuxeo       | nuxeo_mapper        | NuxeoVernacular
-content_dm  | content_dm_mapper   | ContentDmVernacular
+mapper_type 					| parent module | sub module | mapper module  | class name 
+-----------------------		|---| -----------------|---------------------|------------------
+nuxeo.nuxeo       			| nuxeo |           | nuxeo_mapper        | NuxeoVernacular
+oai.cca_vault          		| oai |             | cca_vault           | CcaVaultVernacular
+oai.content_dm.califa_oai | oai	| content_dm | califa_oai_mapper | CalifaOaiVernacular
+
 
 The Record class should similarly be camel case and include the suffix `Record`: `ContentDmRecord`.
 
-## `VernacularReader` and subclasses
+Mapper modules are grouped in parent modules according to [existing mapper class hierarchy](https://github.com/calisphere-legacy-harvester/dpla-ingestion/tree/ucldc/lib/mappers). This module hierarchy is never to exceed 3 layers of depth. (A sub module is optional).
 
-The `VernacularReader` defines the methods: `get_local_api_response()`, `get_s3_api_response()`, and `local_path()`. The Vernacular Reader generally knows how to read a vernacular api response - either from the local filesystem (if MAPPER_DATA_SRC is set to 'local') or from s3. 
+## `Vernacular` and subclasses
 
-`Vernacular` subclasses must, at a minimum, specify a `parse()` method. The `parse()` method should take a vernacular API response and understand how to parse it into individual metadata records. The `parse()` method should return a list of `Records`. 
+The `Vernacular` defines the methods: `get_local_api_response()`, `get_s3_api_response()`, and `local_path()`. The Vernacular Reader generally knows how to read a vernacular api response - either from the local filesystem (if MAPPER_DATA_SRC is set to 'local') or from s3.
+
+`Vernacular` subclasses must, at a minimum, specify a `parse()` method. The `parse()` method should take a vernacular API response and understand how to parse it into individual metadata records. The `parse()` method should return a list of `Records`.
 
 ## `Record` class and subclasses
 
@@ -98,7 +102,7 @@ The `UCLDCWriter` defines the methods: `write_local_mapped_metadata()`, `write_s
 
 You can run a mapper in a variety of ways:
 
-1. Run the mapper in a local environment from the command line with MAPPER_LOCAL_RUN=True, MAPPER_DATA_SRC='local|s3', and MAPPER_DATA_DEST='local|s3' for one collection: `python lambda_shepherd.py '{"collection_id": 26695, "mapper_type": "NuxeoMapper"}'`
+1. Run the mapper in a local environment from the command line with MAPPER_LOCAL_RUN=True, MAPPER_DATA_SRC='local|s3', and MAPPER_DATA_DEST='local|s3' for one collection: `python lambda_shepherd.py '{"collection_id": 26695, "mapper_type": "nuxeo.nuxeo"}'`
 
 2. Run the mapper in a local environment from the command line with MAPPER_LOCAL_RUN=True, MAPPER_DATA_SRC='local|s3', and MAPPER_DATA_DEST='local|s3' for multiple collections:
 - Add your test collections to a file in the sample_data folder
@@ -117,7 +121,7 @@ You can run a mapper in a variety of ways:
 
 1. Identify a few sample collections.
 2. Identify parsing and mapping logic previously accomplished by the Fetcher.
-3. Migrate the parsing work to the `Vernacular`.
+3. Migrate the parsing work to the `Vernacular` class.
 4. Find the existing mapper in the dpla-ingestion codebase.
 5. Analyze the existing mapper - I do this via refactoring the existing mapper in place. 
 6. Migrate the fetcher's mapping work and the mapper's mapping work to the `to_UCLDC()` method. 
