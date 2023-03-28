@@ -24,9 +24,9 @@ The green components in the diagram above have been prototyped:
 * **Full-text indexing**: Uses AWS Textract to index the text within content files, such as PDFs. Note that development on this feature will begin following the MVP 2023 milestone.
 * **Search index**: ElasticSearch (likely deployed through the AWS ElasticSearch service) to power the Calisphere search function.
 ## Development plan
-Rikolti development is organized around quarterly milestones. We are currently developing a minimum viable product (MVP), with a goal to completely replace our current harvesting infrastructure with Rikolti in mid-2023, as a provisional timeframe. We will provide updates on our timeline as our development work continues. 
+Rikolti development is organized around quarterly milestones. We are currently developing a minimum viable product (MVP), with a goal to completely replace our current harvesting infrastructure with Rikolti by year end, 2023. We will provide updates on our timeline as our development work continues. 
 
-**MVP 2023** (target release date: mid-2023)
+**MVP 2023** (target release date: Year End 2023)
 * Completely replace the current harvesting infrastructure with Rikolti.
 * Migrate and/or re-build existing metadata fetchers and mappers.
 * Migrate and/or rebuild existing content file fetcher code.
