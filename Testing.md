@@ -55,7 +55,9 @@ The `[metadata_mapper/validate_mapping.py](https://github.com/ucldc/rikolti/blob
   * software
   * sound
   * text
+
 * **rights:** Array of strings. Not required.
+-OR-
 * **rights_uri:** Array containing a single string. Not required.
 
 ### 2) Additional metadata
