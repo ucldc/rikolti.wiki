@@ -56,7 +56,7 @@ The `[metadata_mapper/validate_mapping.py](https://github.com/ucldc/rikolti/blob
   * sound
   * text
 
-* **rights:** Array of strings. Not required. -OR- **rights_uri:** Array containing a single string. Not required.
+* **rights:** Array of strings -OR- **rights_uri:** Array containing a single string. One of these two fields is required.
 
 ### 2) Additional metadata
 **We are aiming for 100% fidelity** in mapper outputs for the following additional Calisphere metadata schema elements, in terms of the format of the alphanumeric value or text string, and cases where the data is repeated (e.g., multiple identifiers). If there is no existing or relevant mappable data in the source record, the new mapper should output the metadata field only (with an empty data value): 
