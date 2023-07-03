@@ -62,6 +62,28 @@ Generate a (probably very large) CSV of all validation failures and successes fo
 python validate_mapping.py 1234 --log-level=INFO --verbose
 ```
 
+#### Direct usage
+
+In Python, `Validator` (or any subclass of `Validator`)can be instantiated directly.
+
+```python
+Validator(log_level: ValidationLogLevel, validation_mode: ValidationMode, verbose: bool)
+```
+
+You can then call the `validate` method on each pair of records you want to compare:
+
+```python
+validator.validate(record_harvest_id: str, rikolti_data: dict, comparison_data: dict, validation_mode: ValidationMode)
+```
+
+...and access the log afterward
+
+```python
+results = validator.log
+```
+
+
+
 ### Validatable Fields
 
 In order to run validations, `Validator` must have definitions for each field it should validate, and how. These definitions are provided as a list of dictionaries, saved on a Validator instance as `validatable_fields`.
