@@ -1,0 +1,1 @@
+Login to the deployed Airflow environment here: https://pad-airflow.auth.us-west-2.amazoncognito.com/login?client_id=vrt76abdki4cvkg58o52j1tts&response_type=code&scope=email+openid+phone&redirect_uri=https://pnsrxarn35usdnqn6uarz2wyq40ahqui.lambda-url.us-west-2.on.aws/
