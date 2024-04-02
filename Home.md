@@ -21,12 +21,12 @@ The green components in the diagram above have been prototyped:
 * **Metadata fetcher**: Uses AWS Lambda to fetch the vernacular metadata & content files. The fetcher on our current harvesting stack is written in python2; will be updated to python3.
 * **Metadata transformation**: Uses Python running in AWS Lambda to conduct ETL (extract, transform, load) processes to homogenize all of the different metadata that comes from our hundreds of sources; reads and writes output to s3.
 * **Content file fetcher**: Uses Python running in a docker container deployed in AWS Fargate (ECR) to fetch content files from contributors.
-* **Full-text indexing**: Uses AWS Textract to index the text within content files, such as PDFs. Note that development on this feature will begin following the MVP 2023 milestone.
+* **Full-text indexing**: Uses AWS Textract to index the text within content files, such as PDFs. Note that this feature is not in scope for the MVP milestone.
 * **Search index**: ElasticSearch (likely deployed through the AWS ElasticSearch service) to power the Calisphere search function.
 ## Development plan
-Rikolti development is organized around quarterly milestones. We are currently developing a minimum viable product (MVP), with a goal to completely replace our current harvesting infrastructure with Rikolti by year end, 2023. We will provide updates on our timeline as our development work continues. 
+Rikolti development is organized around quarterly milestones. We are currently developing a minimum viable product (MVP), with a goal to completely replace our current harvesting infrastructure with Rikolti by early 2024. We will provide updates on our timeline as our development work continues. 
 
-**MVP 2023** (target release date: Year End 2023)
+**MVP** (target release date: Early 2024)
 * Completely replace the current harvesting infrastructure with Rikolti.
 * Migrate and/or re-build existing metadata fetchers and mappers.
 * Migrate and/or rebuild existing content file fetcher code.
